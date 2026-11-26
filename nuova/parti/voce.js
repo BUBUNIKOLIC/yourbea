@@ -528,9 +528,35 @@ function MotoreVoce(opzioni) {
     for (var i = 0; i < coda.length; i++) {
       if (normalizza(coda[i].uguale || coda[i].testo) === normalizza(daConfrontare)) { diario('GIÀ IN CODA'); return true; }
     }
+    /* ---------- LA MANOVRA NON FA LA FILA ---------- 26/11/2026
+       Roma EUR. La svolta e' entrata in coda alle 12:59:51 ed e'
+       uscita alle 13:00:15: ventiquattro secondi, perche' davanti
+       aveva quattro frasi — il nome della strada, la scena («Intorno
+       a te, sei in Via Laurentina. Una serie di attraversamenti…»,
+       dodici secondi di parlato) e due avvisi di attraversamento.
+       Vince: «deve guidare, non dirlo dopo».
+       Hanno tutte lo stesso livello (guida), e a parita' di livello
+       vince chi e' arrivato prima: la svolta era l'ultima. Ma fra una
+       descrizione e «gira a destra adesso» non c'e' partita — una la
+       si puo' perdere, l'altra no.
+       Quindi una manovra si mette DAVANTI a tutto quello che aspetta,
+       e le chiacchiere del posto che stanno in coda si buttano: quando
+       tocca a loro saranno vecchie comunque. Gli avvisi no, quelli
+       restano: uno scalino e' dove metti i piedi. */
+    if (p.manovra) {
+      var prima2 = coda.length;
+      coda = coda.filter(function (f) { return f.avviso || f.livello >= EMERGENZA; });
+      coda.unshift({ testo: testo, clip: clip, livello: livello, valida: valida, rifai: rifai,
+                     uguale: daConfrontare, sostituisce: p.sostituisce || null, avviso: !!p.avviso });
+      diario('MANOVRA: passa avanti' +
+             (prima2 - coda.length + 1 > 0 ? ' (butto ' + (prima2 - coda.length + 1) + ' chiacchiere)' : ''));
+      return true;
+    }
     if (livello === CENNO && coda.length >= CODA_MAX) { diario('CODA PIENA, cenno buttato'); return false; }
+    /* `avviso` si tiene anche in coda: serve alla manovra per sapere
+       chi NON puo' buttare (vedi «la manovra non fa la fila»). */
     coda.push({ testo: testo, clip: clip, livello: livello, valida: valida, rifai: rifai,
-                uguale: daConfrontare, sostituisce: p.sostituisce || null });
+                uguale: daConfrontare, sostituisce: p.sostituisce || null, avviso: !!p.avviso });
     coda.sort(function (a, b) { return b.livello - a.livello; });
     if (coda.length > CODA_MAX) coda.length = CODA_MAX;
     diario('IN CODA (' + livello + '): ' + String(testo).slice(0, 40));

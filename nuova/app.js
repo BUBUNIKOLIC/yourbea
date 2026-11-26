@@ -3996,8 +3996,12 @@
         return false;
       };
     }
+    /* una manovra passa davanti a quello che aspetta: vedi «la manovra
+       non fa la fila» in parti/voce.js (26/11/2026). */
+    var eUnaManovra = (d.tipo === 'svolta' || d.tipo === 'preavviso' || d.tipo === 'arrivato');
     var preso = voce.parla(detto, { clip: clipDi(d), livello: liv, uguale: d.testo,
                                     sostituisce: genere, valida: valeAncora,
+                                    manovra: eUnaManovra, avviso: !!d.avviso,
                                     rifai: rifaiLaDistanza(d, detto) });
     if (!preso) { diario('non detta: ' + String(detto).slice(0, 40)); return; }
     quandoHoParlato = Date.now();   /* il battito del silenzio parte da qui */

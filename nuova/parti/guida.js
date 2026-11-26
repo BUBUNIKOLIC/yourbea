@@ -581,6 +581,26 @@ function Guida(opzioni) {
     return coniugata ? ('puoi ' + t) : t;
   }
 
+  /* ---------- «TRA 30 METRI DEVI GIRARE A DESTRA» ---------- 26/11/2026
+     Parole di Vince, dopo la camminata di oggi: «deve guidare, non
+     dirlo dopo» — «tra 30 metri devi girare a destra».
+     Il preavviso diceva «Mancano 70 metri, 90 passi, al semaforo. Poi
+     puoi svoltare a destra»: tre numeri e un «puoi» che e' un
+     permesso, non una guida. Il «poi puoi» era giusto quando il
+     preavviso serviva solo a sapere; adesso serve a prepararsi, e chi
+     non vede ha bisogno di un ordine chiaro e di UN numero solo.
+     I passi spariscono da qui: la distanza alla svolta e' in metri,
+     come la dice un navigatore. */
+  function devi(testo) {
+    var t = minuscola(String(testo || ''));
+    for (var i = 0; i < INFINITO.length; i++) {
+      if (INFINITO[i][0].test(t)) { t = t.replace(INFINITO[i][0], INFINITO[i][1]); break; }
+    }
+    t = t.replace(/[.\s]+$/, '');
+    if (/^devi /.test(t)) return t;
+    return 'devi ' + t;
+  }
+
   /* passo(): si chiama a ogni posizione nuova mentre si va verso la meta. */
   /* ---------- «SEI ARRIVATO ALLA FARMACIA CORSETTI» ---------- 19/11/2026
      Parole di Vince, dopo la camminata: «sarebbe opportuno dire sei
@@ -693,9 +713,9 @@ function Guida(opzioni) {
           ultimoAvviso = adesso;
           var rif3 = riferimentoDellaSvolta(pr.svolta);
           return { tipo: 'preavviso', livello: 'guida',
-                   testo: conAvvertenza('Mancano ' + (Math.round(pr.manca / 10) * 10) + ' metri, ' +
-                          passi(pr.manca) + (rif3 ? ', ' + rif3 : '') +
-                          '. Poi ' + puoi(pr.svolta.testo) + '.') };
+                   dove: { lat: pr.svolta.lat, lon: pr.svolta.lon },
+                   testo: conAvvertenza('Tra ' + (Math.round(pr.manca / 10) * 10) + ' metri' +
+                          (rif3 ? ', ' + rif3 + ',' : '') + ' ' + devi(pr.svolta.testo) + '.') };
         }
       }
     }
