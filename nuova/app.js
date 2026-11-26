@@ -252,7 +252,7 @@
      quaderno ha scritto davvero. Stanno in fondo perche' sono parole
      italiane vere — valgono solo in testa alla frase (NOME_RE) o in
      coda (NOME_DIETRO), mai in mezzo (NOME_IN_MEZZO non le ha). */
-  var NOMI = 'yourbea|yourbe|your bea|urbea|urbe|eubea|europea|curve|curbe|jurbea|iurbea|rube|rubeis|ormea|urmea|ruben|u bea|bea|erbe|per beh|perbea|urbe\u00e0';
+  var NOMI = 'yourbea|yourbe|your bea|urbea|urbe|eubea|europea|curve|curbe|jurbea|iurbea|rube|rubeis|ormea|urmea|ruben|u bea|your me|yourme|bea|erbe|per beh|perbea|urbe\u00e0';
   /* IL VIGILE DEL TURNO — Yourbea 2.0 (parti/turno.js). Decide lui chi
      parla e quando il microfono ascolta: le 9 regole approvate da Vince
      il 7/11. La voce gli chiede il permesso; ogni frase sentita, da
@@ -1425,14 +1425,25 @@
   }
 
   /* la scena intorno: la mappa la scaricavamo e non la diceva nessuno */
-  var scena = Scena({ distanza: laDistanza,  dist: posizione.dist, verso: posizione.verso });
+  /* ---------- L'AVVERTENZA DELL'ATTRAVERSAMENTO, UNA SOLA ---------- 26/11/2026
+     La stessa frase stava scritta a mano in TRE file — passaggi.js,
+     scena.js, guida.js. Il 19/11 l'ho stretta da «20 o 30 metri» a «10
+     o 20» in uno solo, e il 26 Vince si e' sentito dire ancora «nell'arco
+     di 20 o 30 metri»: le altre due copie erano rimaste indietro. E' la
+     terza volta che una copia a mano invecchia in silenzio (i nomi nel
+     turno, i nomi nel banco, e adesso questa). Si scrive QUI, una
+     volta, e si passa a tutti e tre. */
+  var ARCO = ', nell\'arco di 10 o 20 metri: presta attenzione, o chiedi a qualcuno dov\u2019\u00e8';
+  var scena = Scena({ distanza: laDistanza,  dist: posizione.dist, verso: posizione.verso,
+                      nonPreciso: ARCO });
   /* gli incroci: «superavo gli incroci e non mi dicevi quali strade
      superavo». È roba di Utilità: in Turismo si parla d'arte. */
   var incroci = Incroci({ dist: posizione.dist, verso: posizione.verso });
   /* quello che passi, mentre lo passi — e in TUTTE E DUE le modalità:
      «lo stesso sia per utilità che per turismo» (Vince, 16/10). Una
      fermata o uno scalino servono anche a chi sta guardando una chiesa. */
-  var passaggi = Passaggi({ dist: posizione.dist, verso: posizione.verso, diario: diario });
+  var passaggi = Passaggi({ dist: posizione.dist, verso: posizione.verso, diario: diario,
+                            nonPreciso: ARCO });
 
   /* ---------- i negozi della nostra mappa ----------
      Scaricati una volta da Overture, filtrati a quello che si incontra
@@ -1932,7 +1943,8 @@
     return '';
   }
 
-  var guida = Guida({ distanza: laDistanza,  dist: function (a, b, c, d) { return posizione.dist(a, b, c, d); },
+  var guida = Guida({ distanza: laDistanza,  nonPreciso: ARCO,
+                      dist: function (a, b, c, d) { return posizione.dist(a, b, c, d); },
                       verso: function (a, b, c, d) { return posizione.verso(a, b, c, d); },
                       avanzamento: avanzamento,
                       riferimento: riferimentoDiSvolta,
@@ -3946,7 +3958,32 @@
        parti/voce.js): mancava chi gliela desse per le fermate. Il metro
        e' in metri, non in secondi: vale finche' non ti sei allontanato
        di piu' di sessanta metri da quando l'ho decisa. */
+    /* ---------- UNA SVOLTA PASSATA NON SI DICE PIU' ---------- 26/11/2026
+       Roma EUR, andando alla Farmacia Corsetti. Il quaderno:
+         12:59:51  IN CODA: Adesso, al semaforo: svolta a destra su…
+         13:00:15  PARLA:   Adesso, al semaforo: svolta a destra su Via Laurentina.
+       Ventiquattro secondi in coda. Vince: «me lo ha detto 5 metri dopo
+       che avevo girato». A chi non vede «svolta a destra» detto dopo la
+       svolta e' un ordine da eseguire DI NUOVO: gira una seconda volta,
+       e si trova dentro una traversa.
+       E' la stessa cura delle fermate (17/11): la frase porta con se'
+       il punto della manovra, e se quando tocca a lei quel punto e'
+       alle spalle, non si dice. Venti metri di tolleranza, che e'
+       l'errore del GPS in citta'. */
     var valeAncora = null;
+    if ((d.tipo === 'svolta' || d.tipo === 'preavviso') && d.dove &&
+        typeof d.dove.lat === 'number' && d.dove.lat) {
+      var svLat = d.dove.lat, svLon = d.dove.lon;
+      var eraA2 = posizione.dist(qui0.lat, qui0.lon, svLat, svLon);
+      valeAncora = function () {
+        var adesso = posizione.leggi();
+        if (!adesso || !adesso.pronto) return true;
+        var oraA = posizione.dist(adesso.lat, adesso.lon, svLat, svLon);
+        if (oraA <= eraA2 + 20) return true;
+        diario('SVOLTA: l\'ho passata di ' + Math.round(oraA - eraA2) + ' m, non la dico piu');
+        return false;
+      };
+    }
     if (d.tipo === 'fermata' && d.fermata && typeof d.fermata.lat === 'number') {
       var feLat = d.fermata.lat, feLon = d.fermata.lon;
       var eraA = posizione.dist(qui0.lat, qui0.lon, feLat, feLon);

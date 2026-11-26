@@ -58,7 +58,10 @@ function Guida(opzioni) {
      da cercare in un tratto di strada, non in un punto — e dice la cosa
      utile: fai attenzione.
      ============================================================ */
-  var NON_PRECISO = o.nonPreciso || ', nell\'arco di 20 o 30 metri: presta attenzione, o chiedi a qualcuno dov\u2019\u00e8';
+  /* il valore vero lo passa app.js (var ARCO): questo e' solo la rete
+     di sicurezza, e deve dire la stessa cosa — il 26/11 non la diceva,
+     e Vince si e' sentito «20 o 30» quando ormai erano 10 o 20. */
+  var NON_PRECISO = o.nonPreciso || ', nell\'arco di 10 o 20 metri: presta attenzione, o chiedi a qualcuno dov\u2019\u00e8';
   function conAvvertenza(t) {
     var s = String(t || '');
     if (!/attravers/i.test(s)) return s;
@@ -676,7 +679,11 @@ function Guida(opzioni) {
           if (preavvisata !== pr.quale + 1000) {
             preavvisata = pr.quale + 1000;
             var rif1 = riferimentoDellaSvolta(pr.svolta);
+            /* DOVE STA LA SVOLTA, cosi' chi parla puo' buttarla se nel
+               frattempo l'hai passata (vedi app.js, «una svolta passata
+               non si dice piu'», 26/11/2026). */
             return { tipo: 'svolta', livello: 'guida',
+                     dove: { lat: pr.svolta.lat, lon: pr.svolta.lon },
                      testo: conAvvertenza(rif1
                        ? ('Adesso, ' + rif1 + ': ' + minuscola(pr.svolta.testo))
                        : ('Adesso: ' + minuscola(pr.svolta.testo))) };
@@ -743,6 +750,7 @@ function Guida(opzioni) {
         ultimoAvviso = adesso;
         var rif2 = riferimentoDellaSvolta(s);
         return { tipo: 'svolta', livello: 'guida',
+                 dove: { lat: s.lat, lon: s.lon },
                  testo: rif2 ? ('Adesso, ' + rif2 + ': ' + minuscola(s.testo))
                              : ('Adesso: ' + minuscola(s.testo)) };
       }

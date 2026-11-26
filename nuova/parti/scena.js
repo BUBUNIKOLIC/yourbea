@@ -274,7 +274,10 @@ function tipoGiaNelNome(cosa, nome) {
      da cercare in un tratto di strada, non in un punto — e dice la cosa
      utile: fai attenzione.
      ============================================================ */
-  var NON_PRECISO = o.nonPreciso || ', nell\'arco di 20 o 30 metri: presta attenzione, o chiedi a qualcuno dov\u2019\u00e8';
+  /* il valore vero lo passa app.js (var ARCO): questo e' solo la rete
+     di sicurezza, e deve dire la stessa cosa — il 26/11 non la diceva,
+     e Vince si e' sentito «20 o 30» quando ormai erano 10 o 20. */
+  var NON_PRECISO = o.nonPreciso || ', nell\'arco di 10 o 20 metri: presta attenzione, o chiedi a qualcuno dov\u2019\u00e8';
 
   function servizi(qui, punti, direzione, buona, quanti) {
     var buoni = (punti || []).filter(function (p) {
