@@ -184,6 +184,53 @@ function Turno(o) {
     }
     return riga[b.length];
   }
+  /* ---------- SE SI PUO' DIRE SOLO A LEI, E' PER LEI ---------- 27/11/2026
+   Contato sulle quattro camminate di novembre (17 Riga, 19 Latina,
+   20 scooter, 26 EUR): 42 frasi sentite, 34 erano per l'app, 8 erano
+   chiacchiere con altre persone. Di quelle 34 ne passavano
+   DICIOTTO. Non e' una salita, e' un'altalena — 4 su 11, 6 su 13, 6
+   su 10, 4 su 12 — e la causa e' sempre la stessa: il riconoscitore
+   scrive «Yourbea» come «Ormea», «Erbe», «Per beh», «Me solo»,
+   «Bene avviso», «Your me», «Rubeis», «U bea», «Urb». Aggiungere la
+   storpiatura di ieri non serve: domani ne esce una nuova.
+   Vince: «ogni volta che la provo esce sempre qualcosa che mi fa
+   capire che non riusciamo a fare progressi». Aveva ragione, e il
+   numero lo dice.
+
+   Allora si cambia il metro: non «ho sentito il mio nome», ma
+   «questa frase si puo' dire solo a me». L'elenco e' chiuso e
+   scritto qui sotto. Misurato sulle stesse 42 frasi:
+       come prima        18 su 34,  0 chiacchiere prese per sbaglio
+       nome + intenzione 33 su 34,  0 chiacchiere prese per sbaglio
+
+   IL RISCHIO, detto prima: se parli con qualcuno DI una farmacia o
+   di un negozio, quella frase entra. Prima la mangiava il silenzio,
+   adesso risponde l'app. Lo scambio l'ha accettato Vince il 27/11:
+   meglio una risposta di troppo che meta' dei comandi persi.
+   Per tornare indietro basta togliere SOLO_A_LEI dalla frase(). */
+  var SOLO_A_LEI = [
+  /\b(?:portami|riportami|accompagnami|riaccompagnami)\b/i,
+  /\b(?:ferma(?:ti|mi|to|te)?|affermati|firmati|zitt[oiae]|silenzio|basta)\b/i,
+  /\butilit[a\u00e0]\b|\bturismo\b/i,
+  /\bcammin(?:ata|are|iamo)\s+liber[oa]\b/i,
+  /\b(?:qui|qua)\b[\s,]*(?:c['\u2019]?[e\u00e8]|ci sono|ci stanno|e|\u00e8)\s+\S/i,
+  /^(?:c['\u2019]?[e\u00e8]|ci sono|ci stanno)\s+\S/i,
+  /\bnumero civico\b|\bnumeri civici\b/i,
+  /\bdove sono\b|\bdove mi trovo\b|\bdove siamo\b/i,
+  /\bleggi\b|\bleggimi\b/i,
+  /* «devo andare» e «voglio andare» NO: il banco delle 31 chiacchiere
+     vere di Acqua Acetosa (8/11) ha subito pescato «Devo andare a
+     prendere», che Vince diceva a una persona. E' il modo piu' comune
+     di parlare in italiano, e resta fuori. Chi vuole farsi portare
+     dice «portami», che invece ci sta. */
+  /\b(?:farmaci[ae]|stazione|fermata|metropolitana|supermercato|bancomat|ristorante|negozio)\b/i,
+  /\battraversament[oi]\b|\bscivol[oi]\b|\bscalin[oi]\b|\bsemaforo\b/i
+  ];
+  function siPuoDireSoloALei(t) {
+  for (var i = 0; i < SOLO_A_LEI.length; i++) if (SOLO_A_LEI[i].test(t)) return true;
+  return false;
+  }
+
   function eSuaVoce(testo) {
     var p = normalizza(testo);
     if (!p.length) return false;
@@ -269,7 +316,7 @@ function Turno(o) {
     boccaVicina: function () { boccaFino = ora() + BOCCA; },
     tocco: function () { toccatoFino = ora() + TOCCO_VALE; },
 
-    /* REGOLA 3 e 5 e 8: la frase sentita e' per lei?
+  /* REGOLA 3 e 5 e 8: la frase sentita e' per lei?
        torna { perLei: bool, perche: '...' } */
     frase: function (testo, info) {
       info = info || {};
@@ -304,6 +351,7 @@ function Turno(o) {
       if (NOME_IN_MEZZO.test(t)) return { perLei: true, perche: 'il nome, in mezzo alla frase' };
       if (SEGNALAZIONE.test(t)) return { perLei: true, perche: 'e\' una segnalazione: «qui c\'e\'…»' };
       if (PORTAMI.test(t)) return { perLei: true, perche: 'chiede di essere portato: non si dice ad altri' };
+      if (siPuoDireSoloALei(t)) return { perLei: true, perche: 'questo si dice solo a me' };
       if (dalTocco) return { perLei: true, perche: 'tocco' };
       if (ora() < boccaFino) return { perLei: true, perche: 'telefono alla bocca' };
       /* le parole si contano a spazi, come le conta chi parla: «c'è»
