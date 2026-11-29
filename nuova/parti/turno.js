@@ -214,7 +214,10 @@ function Turno(o) {
   /\butilit[a\u00e0]\b|\bturismo\b/i,
   /\bcammin(?:ata|are|iamo)\s+liber[oa]\b/i,
   /\b(?:qui|qua)\b[\s,]*(?:c['\u2019]?[e\u00e8]|ci sono|ci stanno|e|\u00e8)\s+\S/i,
-  /^(?:c['\u2019]?[e\u00e8]|ci sono|ci stanno)\s+\S/i,
+    /* una parolina davanti al «c'e'» ci sta: «Bello c'e' Moreschi caffe'
+       bistrot» (29/11) si e' persa per questo. Non «che», se no «ho
+       visto CHE c'e' il sole» diventerebbe una segnalazione. */
+    /^(?:(?:bello|bella|ecco|guarda|senti|allora|poi|oh|ah|eh|ok|e)[,\s]+){0,2}(?:c['\u2019]?[e\u00e8]|ci sono|ci stanno)\s+\S/i,
   /\bnumero civico\b|\bnumeri civici\b/i,
   /\bdove sono\b|\bdove mi trovo\b|\bdove siamo\b/i,
   /\bleggi\b|\bleggimi\b/i,

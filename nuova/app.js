@@ -3996,6 +3996,24 @@
         return false;
       };
     }
+    /* ---------- «PUOI RESTARE SUL TUO LATO DEL MARCIAPIEDE» ---------- 29/11/2026
+       Parole di Vince: «ci sono attraversamenti pedonali ma puoi
+       restare sul tuo lato del marciapiede, non devi attraversare».
+       Un attraversamento annunciato, a chi non vede, suona come una
+       cosa da fare. Se il percorso non ti ci manda, sapere che puoi
+       tirare dritto vale quanto l'avviso.
+       Si dice SOLO quando c'e' un percorso acceso e la prossima
+       manovra non e' un attraversamento: a camminata libera non si sa
+       dove sta andando, e non si inventa. */
+    if (d.avviso && d.cosa && d.cosa.cosa === 'attraversamento') {
+      try {
+        var mossa = guida.prossimaMossa();
+        if (mossa && !/attravers/i.test(mossa.testo)) {
+          detto += ' Puoi restare sul tuo lato del marciapiede.';
+          diario('ATTRAVERSAMENTO: il percorso non ci passa, glielo dico');
+        }
+      } catch (e) {}
+    }
     /* una manovra passa davanti a quello che aspetta: vedi «la manovra
        non fa la fila» in parti/voce.js (26/11/2026). */
     var eUnaManovra = (d.tipo === 'svolta' || d.tipo === 'preavviso' || d.tipo === 'arrivato');

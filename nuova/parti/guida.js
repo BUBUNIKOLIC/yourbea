@@ -847,10 +847,39 @@ function Guida(opzioni) {
      Se non si sa ancora come sei girato non si inventa un punto cardinale:
      si chiede di fare due passi, e dopo si sa. */
   /* dalTracciato(): quanto sei lontano dalla strada che ti avevo dato. */
+  /* ---------- IL PERCORSO E' UNA LINEA, NON UNA FILA DI PUNTINI ----------
+     29/11/2026, Roma EUR. Due volte, mentre camminava ESATTAMENTE sul
+     percorso:
+         10:14:15  Ti sei allontanato dal percorso di 66 metri.
+         10:17:38  Ti sei allontanato dal percorso di 73 metri.
+     e ogni volta l'app rifaceva il percorso da capo. La seconda e'
+     quella che smaschera il difetto: subito dopo il percorso rifatto
+     era lungo 72 METRI IN TUTTO — non puoi essere a 73 metri da una
+     strada lunga 72.
+     La causa: qui si misurava la distanza dai PUNTI del tracciato, non
+     dalla linea. Valhalla su una strada dritta manda due punti e
+     basta, uno all'inizio e uno in fondo: camminando in mezzo, il
+     punto piu' vicino sta a settanta metri anche se dalla linea non ti
+     sei mosso di un passo.
+     Adesso si misura dai SEGMENTI, cioe' dalla strada vera. La stessa
+     cosa la fa gia' parti/avanzamento.js per sapere a che metro sei. */
+  function dalSegmento(la, lo, a, b) {
+    /* in metri, sul piano: a queste distanze la curvatura non conta */
+    var mLat = 111320, mLon = 111320 * Math.cos(la * Math.PI / 180);
+    var px = (lo - a[1]) * mLon, py = (la - a[0]) * mLat;
+    var vx = (b[1] - a[1]) * mLon, vy = (b[0] - a[0]) * mLat;
+    var lung = vx * vx + vy * vy;
+    if (!lung) return Math.sqrt(px * px + py * py);
+    var t = (px * vx + py * vy) / lung;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    var dx = px - t * vx, dy = py - t * vy;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
   function dalTracciato(qui) {
+    if (linea.length === 1) return dist(qui.lat, qui.lon, linea[0][0], linea[0][1]);
     var d = Infinity;
-    for (var i = 0; i < linea.length; i++) {
-      var q = dist(qui.lat, qui.lon, linea[i][0], linea[i][1]);
+    for (var i = 0; i < linea.length - 1; i++) {
+      var q = dalSegmento(qui.lat, qui.lon, linea[i], linea[i + 1]);
       if (q < d) d = q;
     }
     return d;
@@ -917,17 +946,51 @@ function Guida(opzioni) {
        li' e non sa piu' se la guida e' accesa ne' da che parte andare.
        Questa dice la mossa di adesso senza toccare niente, e la chiama
        il battito dell'app quando da un minuto non si e' detto nulla. */
+    /* ---------- IL PERCORSO MI FA ATTRAVERSARE? ---------- 29/11/2026
+       «Ad un cieco potrebbe essere utile dire: ci sono attraversamenti
+       pedonali ma puoi restare sul tuo lato del marciapiede, non devi
+       attraversare» (Vince).
+       Torna la prossima manovra nuda, senza parole di contorno: chi
+       avvisa degli attraversamenti la guarda e, se non c'e' da
+       attraversare, lo dice. Null quando non c'e' nessun percorso
+       acceso: li' non si sa dove sta andando, e non si inventa. */
+    prossimaMossa: function () {
+      if (!meta) return null;
+      if (avanzamento && avanzamento.quantoELungo() > 0) {
+        var pr = avanzamento.prossima();
+        if (pr && pr.svolta && pr.svolta.testo) return { testo: pr.svolta.testo, manca: pr.manca };
+      }
+      if (svolte.length && prossima < svolte.length && svolte[prossima].testo) {
+        return { testo: svolte[prossima].testo, manca: null };
+      }
+      return null;
+    },
     dovaiAdesso: function () {
       if (!meta) return null;
       if (avanzamento && avanzamento.quantoELungo() > 0) {
         var pr = avanzamento.prossima();
         if (pr && pr.svolta && pr.svolta.testo) {
+          /* ---------- «ADESSO» VUOL DIRE ADESSO ---------- 29/11/2026
+             Roma EUR, 10:14:32: «Tra 70 metri, al semaforo, devi
+             svoltare a destra». Quattordici secondi dopo, 10:14:46:
+             «Adesso: svolta a destra su Via Laurentina» — ed era la
+             riga «GUIDA MUTA da un minuto: ridico la mossa». Poi, a
+             10:14:53, «Continua così per 50 metri. Poi puoi svoltare a
+             destra»: l'app si contraddiceva da sola in ventun secondi.
+             Vince: «mi ha detto di svoltare a destra ma ancora dovevo
+             arrivare alla svolta».
+             Il difetto: qui «Adesso» usciva per tutto il preavviso,
+             cioe' fino a SETTANTA metri. Ma questa frase serve solo a
+             dire «ci sono ancora» quando la guida tace da un minuto: se
+             la svolta non e' sotto il naso, si ripete la distanza, con
+             le stesse parole dell'avviso vero — e «adesso» resta per i
+             dodici metri in cui si gira davvero. */
           return { tipo: 'prossima', livello: 'guida',
-                   testo: pr.manca < PREAVVISO
+                   dove: { lat: pr.svolta.lat, lon: pr.svolta.lon },
+                   testo: pr.manca < VICINO_COL_MOTORE
                      ? conAvvertenza('Adesso: ' + minuscola(pr.svolta.testo))
-                     : conAvvertenza('Verso ' + meta.n + ': fra ' +
-                         (Math.round(pr.manca / 10) * 10) + ' metri, ' + passi(pr.manca) +
-                         ', ' + puoi(pr.svolta.testo) + '.') };
+                     : conAvvertenza('Tra ' + (Math.round(pr.manca / 10) * 10) +
+                         ' metri ' + devi(pr.svolta.testo) + '.') };
         }
       }
       if (svolte.length && prossima < svolte.length && svolte[prossima].testo) {
