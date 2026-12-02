@@ -91,7 +91,18 @@ function Turno(o) {
   var NOME_RE = new RegExp('^(?:(?:ok|okay|ehi|hey|ei|senti|scusa|ciao|di|io|e|ho|oh|allora|ma|va)\\s+){0,2}(?:' + NOMI + ')\\b', 'i');
   var NOME_DIETRO = new RegExp('(?:^|\\s)(?:' + NOMI + ')[.!?]?$', 'i');
   /* «stop» da solo per scelta non passa (5/11): si dice per tante cose */
-  var NOME_FORTE = /^(?:yourbea|your bea|yourbe|urbea|iurbea|jurbea)\b/i;
+  /* ---------- «URBE PORTAMI A…» MENTRE LEI PARLA ---------- 2/12/2026
+     Taranto, 15:45:39, il quarto e ultimo tentativo della camminata:
+
+         SENTITO: Urbe portami a via lago Trasimeno Taranto
+         TURNO: mentre parla lei: quasi sempre e' la sua voce
+
+     «urbe» e' nei nomi dal 19/11 e sta anche in NOME_IN_MEZZO, ma qui
+     non c'era: cosi' il comando col nome davanti cadeva per la porta del
+     10/11. I nomi forti sono le storpiature che NON sono parole
+     italiane — le stesse di NOME_IN_MEZZO, e per la stessa ragione:
+     «curve», «bea» ed «europea» no, quelle le puo' dire lei. */
+  var NOME_FORTE = /^(?:yourbea|your bea|yourbe|urbea|urbe|urbania|eubea|iurbea|jurbea|rube)\b/i;
   /* ---------- «FIRMATI» E' «FERMATI» ---------- 10/11/2026
      Dal banco sul telefono: «Io e bea firmati». La parola che DEVE
      funzionare sempre non puo' cadere per una lettera: si accettano le
@@ -159,7 +170,22 @@ function Turno(o) {
      «portami» da solo e' la voce di chi pensa, non un comando.
      L'eco e il «mentre parla lei» sono guardati PRIMA di qui, quindi
      questa porta non riapre quella del 10/11. */
-  var PORTAMI = /^(?:(?:ok|ehi|e|eh|allora|senti)\s+){0,2}(?:portami|riportami|riaccompagnami|accompagnami)\b\s+\S/i;
+  /* ---------- 2/12/2026: LA DOMANDA DI LEI DAVANTI, E «PORTARTI» ----
+     A Taranto «portami» non ha funzionato nemmeno una volta in un'ora:
+     zero percorsi. Due delle quattro frasi vere:
+
+         15:32:16  Dimmi pure puoi portarti via lago Trasimeno Taranto
+         15:32:51  Ti ascolto puoi portarti al lago Trasimeno
+
+     Il riconoscitore incolla la frase che LEI ha appena detto davanti
+     alle parole di lui, e scrive «portarti»/«portarmi» al posto di
+     «portami». Ancorata a inizio frase e alle parole esatte, questa
+     porta non si apriva: si guarda dentro la frase, si accettano le
+     storpiature del riconoscitore, e l'eco e il «mentre parla lei»
+     restano guardati PRIMA di qui — sono loro che tengono fuori le
+     frasi di lei, che «portami» lo dice davvero («dimmi "portami a
+     casa"», «per esempio, portami alla farmacia»). */
+  var PORTAMI = /\b(?:puoi\s+)?(?:portami|portarmi|portarti|riportami|riportarmi|riaccompagnami|riaccompagnarmi|accompagnami|accompagnarmi)\b\s+\S/i;
   /* il nome in mezzo alla frase: solo quelli che NON sono parole italiane.
      «curve», «bea» ed «europea» stanno nella lista dei nomi perche' la
      dettatura li scrive cosi', ma in mezzo a una chiacchiera sono parole
@@ -319,6 +345,24 @@ function Turno(o) {
     boccaVicina: function () { boccaFino = ora() + BOCCA; },
     tocco: function () { toccatoFino = ora() + TOCCO_VALE; },
 
+    /* ---------- IL GESTO DICE «STO PER PARLARTI» ---------- 2/12/2026
+       «quando porto il tele alla bocca sto per fare una segnalazione —
+       questa e' la regola» (Vince).
+       A Taranto il «Dimmi» non e' uscito 4 volte su 8 (15:43:23,
+       15:47:46, 15:53:11, 15:53:20): «non e' il mio turno (parliTu),
+       non dico: Dimmi». Il «parliTu» era stato aperto dai pezzi di
+       frase del microfono PRIMA del gesto — ed e' proprio quello che il
+       gesto annulla: se porta il telefono alla bocca, quello che stava
+       dicendo e' finito, e sta per dire a lei la cosa da segnare.
+       Il «Dimmi» e' la ricevuta che l'orecchio e' aperto (regola del
+       19/11): chi non vede non ha altro modo di saperlo. */
+    gesto: function () {
+      boccaFino = ora() + BOCCA;
+      toccatoFino = ora() + TOCCO_VALE;
+      if (stato === 'parliTu') cambia(base(), 'il gesto: stai per parlarmi');
+      return true;
+    },
+
   /* REGOLA 3 e 5 e 8: la frase sentita e' per lei?
        torna { perLei: bool, perche: '...' } */
     frase: function (testo, info) {
@@ -347,6 +391,13 @@ function Turno(o) {
          Regola: **mentre sta parlando lei**, si accetta solo quello che
          comincia col nome per intero o che e' un «fermati». Tutto il
          resto, in quel mezzo secondo, e' quasi sempre la sua voce. */
+      /* IL GESTO PASSA PRIMA DI QUESTA PORTA — 2/12/2026. Portare il
+         telefono alla bocca e' un atto: non lo fa il rumore e non lo fa
+         l'altoparlante. E il gesto la fa tacere, quindi subito dopo
+         «mentre parla lei» non e' piu' vero. L'eco, qui sopra, resta
+         guardata prima: e' lei che si risentirebbe. */
+      if (dalTocco) return { perLei: true, perche: 'tocco' };
+      if (ora() < boccaFino) return { perLei: true, perche: 'telefono alla bocca' };
       if (stato === 'parlaLei' && !NOME_FORTE.test(t)) {
         return { perLei: false, perche: 'mentre parla lei: quasi sempre e\' la sua voce' };
       }
@@ -355,8 +406,6 @@ function Turno(o) {
       if (SEGNALAZIONE.test(t)) return { perLei: true, perche: 'e\' una segnalazione: «qui c\'e\'…»' };
       if (PORTAMI.test(t)) return { perLei: true, perche: 'chiede di essere portato: non si dice ad altri' };
       if (siPuoDireSoloALei(t)) return { perLei: true, perche: 'questo si dice solo a me' };
-      if (dalTocco) return { perLei: true, perche: 'tocco' };
-      if (ora() < boccaFino) return { perLei: true, perche: 'telefono alla bocca' };
       /* le parole si contano a spazi, come le conta chi parla: «c'è»
          e «dell'autobus» sono una parola, non due */
       var corta = t.split(/\s+/).filter(Boolean).length <= RISPOSTA_CORTA;

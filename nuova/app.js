@@ -1024,8 +1024,9 @@
      la cosa che volevi segnare. */
   var alLaBoccaFino = 0;
   var zittaFinoA = 0;
+  var gestoDa = 0;            // quando e' arrivato l'ultimo gesto del sensore
   window.YBalLaBocca = function () {
-    turno.boccaVicina();
+    turno.gesto();
     alLaBoccaFino = Date.now() + 10000;
     /* ---------- IL GESTO LA FA TACERE ---------- 10/11/2026
        «Quando metto il telefono alla bocca capisce che sto per fare una
@@ -1033,7 +1034,10 @@
        frase in corso ma la coda ripartiva subito, e si parlava sopra a
        chi detta. Adesso per dieci secondi il turno e' TUO: lei tace,
        tranne un pericolo immediato. */
-    voce.ferma('il telefono alla bocca');
+    /* se il «Dimmi» del gesto e' appena partito (YBdillo, qui sopra, ha
+       gia' troncato tutto), non si tronca di nuovo: si taglierebbe la
+       ricevuta che stiamo dando. */
+    if (Date.now() - gestoDa > 1500) voce.ferma('il telefono alla bocca');
     turno.tuInizi();
     zittaFinoA = Date.now() + 10000;
     diario('ALLA BOCCA: taccio, e per dieci secondi quello che dici lo segno');
@@ -1073,8 +1077,36 @@
   window.YBdillo = function (t, dalTocco) {
     /* il guscio passa i millesimi dal tocco del sensore: da qui in poi il
        tempo lo conta la pagina, e chi fa partire la voce scrive la somma. */
-    if (dalTocco) { dimmiDalTocco = Number(dalTocco) || 0; dimmiChiesto = Date.now(); }
-    voce.parla(t, { livello: voce.GUIDA, ancheSeUguale: true });
+    if (dalTocco) {
+      dimmiDalTocco = Number(dalTocco) || 0;
+      dimmiChiesto = Date.now();
+      /* ---------- IL «DIMMI» DEL GESTO SI DICE SEMPRE ---------- 2/12/2026
+         «quando porto il tele alla bocca sto per fare una segnalazione —
+         questa e' la regola» (Vince).
+         A Taranto il «Dimmi» non e' uscito 4 volte su 8: 15:43:23,
+         15:47:46, 15:53:11, 15:53:20, tutte con «TURNO: non e' il mio
+         turno (parliTu), non dico: Dimmi». Il «parliTu» l'avevano aperto
+         i pezzi di frase del microfono PRIMA del gesto, e il gesto e'
+         proprio quello che lo annulla.
+         Qui si fa tutto in quest'ordine, perche' l'ordine conta: prima
+         si tronca quello che sta dicendo (altrimenti il «Dimmi» finisce
+         in coda e arriva mezzo minuto dopo), poi si chiude il «parliTu»
+         vecchio, e solo allora si parla. La chiamata del guscio a
+         YBalLaBocca arriva subito dopo e non deve troncare questo
+         «Dimmi»: per quello si segna il momento del gesto. */
+      gestoDa = Date.now();
+      voce.ferma('il telefono alla bocca');
+      turno.gesto();
+    }
+    if (!voce.parla(t, { livello: voce.GUIDA, ancheSeUguale: true }) && dalTocco) {
+      /* IL CRONOMETRO SI DISARMA. Restando armato su un «Dimmi» mai detto
+         si attaccava alla prima frase che partiva dopo, e il quaderno di
+         Taranto ha scritto quattro numeri falsi: «la voce parte 31278 /
+         74831 / 26854 / 27853 ms dopo il tocco». I veri erano 1330 e
+         5090. Un numero sbagliato e' peggio di nessun numero. */
+      diario('DIMMI: non detto');
+      dimmiChiesto = 0;
+    }
   };
 
   /* ---------- lo schermo ---------- */
