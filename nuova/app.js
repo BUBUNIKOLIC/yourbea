@@ -1025,6 +1025,7 @@
   var alLaBoccaFino = 0;
   var zittaFinoA = 0;
   var gestoDa = 0;            // quando e' arrivato l'ultimo gesto del sensore
+  var sentitoDopoIlGesto = false;   // dopo il gesto e' arrivata una frase?
   window.YBalLaBocca = function () {
     turno.gesto();
     alLaBoccaFino = Date.now() + 10000;
@@ -1040,9 +1041,25 @@
     if (Date.now() - gestoDa > 1500) voce.ferma('il telefono alla bocca');
     turno.tuInizi();
     zittaFinoA = Date.now() + 10000;
+    sentitoDopoIlGesto = false;
     diario('ALLA BOCCA: taccio, e per dieci secondi quello che dici lo segno');
     setTimeout(function () {
-      if (Date.now() >= zittaFinoA) { turno.tuFinisci(); diario('ALLA BOCCA: finita'); }
+      if (Date.now() < zittaFinoA) return;        // un altro gesto ha riaperto i dieci secondi
+      turno.tuFinisci();
+      diario('ALLA BOCCA: finita');
+      /* ---------- SE NON HO SENTITO, LO DICO ---------- 2/12/2026
+         «se non so eseguire un comando deve rispondere» (Vince).
+         A Taranto il gesto e' stato fatto 8 volte e il riconoscitore non
+         ha consegnato NIENTE 5 volte (15:43:23, 15:44:07, 15:47:20,
+         15:47:46, 15:51:18): l'audio c'era — alle 15:43:24 un pezzo da
+         13,8 secondi e 64 KB — e il testo no. Lui parlava e l'app
+         restava muta: non sapeva nemmeno se l'aveva sentito.
+         Il silenzio non e' una risposta. Se nei dieci secondi non arriva
+         niente, lo si dice. */
+      if (!sentitoDopoIlGesto) {
+        diario('ALLA BOCCA: non ho sentito niente, lo dico');
+        voce.parla('Non ho sentito. Riprova.', { livello: voce.GUIDA, ancheSeUguale: true });
+      }
     }, 10100);
   };
 
@@ -5063,6 +5080,9 @@
     var grezzo = String(testo || '').trim();
     if (!t) return false;
     if (!soloComandi) diario('COMANDO: ' + perIlDiario(t).slice(0, 60));
+    /* una frase e' arrivata dentro i dieci secondi del gesto: alla fine
+       non si dira' «non ho sentito» */
+    if (!soloComandi && Date.now() < alLaBoccaFino) sentitoDopoIlGesto = true;
     /* ---------- IL NOME DA SOLO VUOLE UN «DIMMI» ---------- 19/11/2026
        «quando chiamo yourbea la app potrebbe dire: dimmi — per segnalare
        che l'orecchio e' pronto» (Vince).
@@ -5783,8 +5803,9 @@
       }
     }
 
-    /* non capito: si risponde solo a chi parlava con noi */
-    if (!soloComandi && sembraRivoltoANoi(t)) {
+    /* non capito: si risponde a chi parlava con noi — e dopo il gesto il
+       dubbio non c'e', il gesto stesso dice che parlava con noi (2/12). */
+    if (!soloComandi && (sembraRivoltoANoi(t) || Date.now() < alLaBoccaFino)) {
       /* ---------- ALLA PORTA NON SI BALBETTA ---------- 31/10/2026
          «Non che inizia a balbettare sin dall'inizio» (Vince). Stamattina,
          alle 08:09:48 l'app aveva appena chiesto turismo o utilita'; lui ha

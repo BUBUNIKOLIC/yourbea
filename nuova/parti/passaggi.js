@@ -59,6 +59,11 @@ function Passaggi(opzioni) {
   var diario = o.diario || function () {};
 
   var detti = {};
+  /* ---------- QUANTO LONTANO SI DIMENTICA UNA COSA ---------- 2/12/2026
+     Finche' la cosa e' ancora a tiro, detta e' detta: non si ridice perche'
+     il GPS ha cambiato idea sul nome della strada. */
+  var OBLIO = o.oblio || 80;            // metri
+  var doveEro = null;                   // l'ultimo posto che abbiamo visto
   var ultimaVolta = 0;
 
   /* COSE CHE SI DICONO ANCHE SENZA NOME: sono utili per sé. */
@@ -272,6 +277,7 @@ function Passaggi(opzioni) {
   /* inArrivo(): quello che hai davanti e che devi sapere PRIMA. */
   function inArrivo(s) {
     var qui = s.qui, punti = s.punti || [];
+    if (qui) doveEro = qui;
     if (!qui || typeof s.direzione !== 'number' || s.direzioneBuona === false) return null;
     if (ora() - ultimaVolta < OGNI) return null;
 
@@ -287,7 +293,7 @@ function Passaggi(opzioni) {
       if (d < dmin) { dmin = d; mig = p; }
     });
     if (!mig) return null;
-    detti['avanti:' + chiave(mig)] = ora();
+    detti['avanti:' + chiave(mig)] = { q: ora(), lat: mig.lat, lon: mig.lon };
     ultimaVolta = ora();
     /* E SI DICE DA CHE PARTE. Questo avviso era il solo a non dirlo (lo
        dice `prossimo` da sempre): «Fra 20 passi, degli scalini» e poi
@@ -303,6 +309,7 @@ function Passaggi(opzioni) {
   /* prossimo(): la cosa che stai passando adesso, o null. */
   function prossimo(s) {
     var qui = s.qui, punti = s.punti || [];
+    if (qui) doveEro = qui;
     if (ora() - ultimaVolta < OGNI) return null;         // REGOLA 4
 
     var mig = null, dmin = Infinity;
@@ -316,7 +323,7 @@ function Passaggi(opzioni) {
     });
     if (!mig) return null;
 
-    detti[chiave(mig)] = true;
+    detti[chiave(mig)] = { q: ora(), lat: mig.lat, lon: mig.lon };
     ultimaVolta = ora();
     var parte = daCheParte(qui, mig, s.direzione, s.direzioneBuona, dmin);
     var nome = mig.nome || capo(mig.cosa);
@@ -399,9 +406,36 @@ function Passaggi(opzioni) {
   }
   function capo2(t) { return String(t).charAt(0).toUpperCase() + String(t).slice(1, 2).toLowerCase(); }
 
-  /* stradaNuova(): si ricomincia da capo — le stesse cose, in un'altra
-     strada o ripassandoci dopo, si possono ridire. */
-  function stradaNuova() { detti = {}; }
+  /* ---------- LA STRADA CAMBIA NOME VENTINOVE VOLTE ---------- 2/12/2026
+     Taranto, un'ora e cinque minuti. Vince: «parla solo che nell'arco di
+     10 metri c'e' un attraversamento pedonale». Contate: 32 frasi su 110
+     erano quell'avviso, e tornava ogni otto-quindici secondi —
+
+         16:03:11 STRADA: «Viale Magna Grecia» vista una volta…
+         16:03:25 Adesso fra 20 passi incontrerai un attraversamento…
+         16:03:35 Fra 20 passi incontrerai un attraversamento…
+         16:03:38 STRADA: «Via Lago di Scanno» vista una volta…
+         16:03:43 Fra 10 passi incontrerai un attraversamento…
+
+     La guardia c'era (REGOLA 3: detto una volta, non si ridice) e la
+     buttava via proprio questa funzione: camminando su un viale, il GPS
+     si agganciava alle traverse che passava, e la strada e' cambiata
+     VENTINOVE volte in 65 minuti. Ogni cambio azzerava la memoria, e
+     l'attraversamento di dieci secondi prima tornava nuovo.
+     Adesso una cosa si dimentica quando e' LONTANA, non quando il GPS
+     cambia idea sul nome della strada: entro OBLIO metri, detta e'
+     detta. Ripassandoci dopo si ridice, perche' nel frattempo ci si e'
+     allontanati. */
+  function stradaNuova() {
+    if (!doveEro || !dist) { detti = {}; return; }
+    var tenuti = {};
+    Object.keys(detti).forEach(function (k) {
+      var v = detti[k];
+      if (!v || typeof v !== 'object' || typeof v.lat !== 'number') return;
+      if (dist(doveEro.lat, doveEro.lon, v.lat, v.lon) <= OBLIO) tenuti[k] = v;
+    });
+    detti = tenuti;
+  }
 
   return { eUnAvviso: eUnAvviso, inArrivo: inArrivo, prossimo: prossimo, stradaNuova: stradaNuova, vaDetto: vaDetto, apertoAdesso: apertoAdesso, statoDi: statoDi };
 }
