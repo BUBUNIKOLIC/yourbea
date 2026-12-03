@@ -2178,6 +2178,22 @@
      ============================================================ */
   var civiciDetti = {};       // ogni numero una volta sola
   var civiciQuanto = {};      // e quanto distava l'ultima volta che l'ho guardato
+  /* ---------- UNA SOLA FRASE PER IL CIVICO ---------- 03/12/2026
+     Il numero lo dicono in DUE posti (il giro di parole e l'annuncio da
+     solo ogni cinque secondi) e la frase stava scritta a mano in tutti
+     e due. Allargando la ricerca a sessanta metri, quello da solo ha
+     continuato a dire «Siamo a Viale Virgilio 43» per un numero che
+     stava a cinquantacinque metri: la cosa che volevo evitare. Adesso la
+     frase la fa questa, e la distanza c'e' sempre dove serve. */
+  function frasiDelCivico(civ) {
+    if (!civ) return '';
+    if (!civ.m || civ.m <= 15) {
+      return civ.via ? ('Siamo a ' + civ.via + ' ' + civ.n + '.')
+                     : ('Siamo al numero ' + civ.n + '.');
+    }
+    return civ.via ? ('Il ' + civ.n + ' di ' + civ.via + ', ' + scena.passi(civ.m) + '.')
+                   : ('Il numero ' + civ.n + ', ' + scena.passi(civ.m) + '.');
+  }
   function ilCivicoQui(qui) {
     if (!qui) return null;
     var daSegnare = '';
@@ -2349,17 +2365,8 @@
         Date.now() - ultimoCivico > 40000) {
       var civ = ilCivicoQui(qui);
       if (civ) {
-        /* ADDOSSO si dice secco; piu' lontano si dice quanto manca. */
-        var testoCiv;
-        if (!civ.m || civ.m <= 15) {
-          testoCiv = civ.via ? ('Siamo a ' + civ.via + ' ' + civ.n + '.')
-                             : ('Siamo al numero ' + civ.n + '.');
-        } else {
-          testoCiv = civ.via ? ('Il ' + civ.n + ' di ' + civ.via + ', ' + scena.passi(civ.m) + '.')
-                             : ('Il numero ' + civ.n + ', ' + scena.passi(civ.m) + '.');
-        }
         if (civ.segna) civiciDetti[civ.segna] = 1;
-        fatte.push({ che: 'civico', testo: testoCiv });
+        fatte.push({ che: 'civico', testo: frasiDelCivico(civ) });
       }
     }
 
@@ -2635,11 +2642,10 @@
     perchePocoCivico = '';
     if (String(civ.n) === civicoDettoDaSolo) return;
     civicoDettoDaSolo = String(civ.n);
+    if (civ.segna) civiciDetti[civ.segna] = 1;
     ultimoCivico = Date.now();
-    diario('CIVICO da solo: ' + civ.via + ' ' + civ.n);
-    dillo({ tipo: 'strada', livello: 'cenno',
-            testo: civ.via ? ('Siamo a ' + civ.via + ' ' + civ.n + '.')
-                           : ('Siamo al numero ' + civ.n + '.') });
+    diario('CIVICO da solo: ' + civ.via + ' ' + civ.n + ' (a ' + (civ.m || 0) + ' m)');
+    dillo({ tipo: 'strada', livello: 'cenno', testo: frasiDelCivico(civ) });
   }, 5000);
 
   /* IL SEGNO DI VITA. Chi non vede non può dare un'occhiata allo schermo
