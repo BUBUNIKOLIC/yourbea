@@ -294,6 +294,7 @@ function Passaggi(opzioni) {
     });
     if (!mig) return null;
     detti['avanti:' + chiave(mig)] = { q: ora(), lat: mig.lat, lon: mig.lon };
+    unSoloAvvisoPerPosto(mig, punti);
     ultimaVolta = ora();
     /* E SI DICE DA CHE PARTE. Questo avviso era il solo a non dirlo (lo
        dice `prossimo` da sempre): «Fra 20 passi, degli scalini» e poi
@@ -304,6 +305,33 @@ function Passaggi(opzioni) {
     tipo: 'passaggio', livello: 'guida', avviso: true, cosa: mig,
              testo: 'Fra ' + inPassi(dmin) + ' incontrerai ' + dettagli(mig, true) +
                     conLaParte(parteSua) + arcoSeServe(mig) + '.' };
+  }
+
+  /* ============================================================
+     UN INCROCIO E' UN POSTO, NON QUATTRO NODI — 03/12/2026
+     «Parla solo che nell'arco di 10 metri c'e' un attraversamento
+     pedonale» (Vince, dopo Taranto). Contati i dati di quel pezzo di
+     citta': OpenStreetMap ha 294 attraversamenti, ma fondendo i nodi che
+     stanno a meno di venti metri fra loro i POSTI dove attraversare sono
+     144 — e 77 di quei 144 sono mappati con piu' di un nodo, uno fino a
+     otto. Sono le due meta' della carreggiata, i due bordi, il ramo
+     dell'incrocio: per chi cammina e' UN posto da attraversare, e si
+     sentiva due, tre, quattro volte di fila a pochi passi di distanza.
+     Qui non si toglie nessun avviso: resta un avviso per ogni posto dove
+     devi attraversare — «dovrebbe esserci, sennò un non vedente
+     attraversa e viene investito» (Vince, 22/10). Si togliono i doppioni
+     dello stesso posto.
+     ============================================================ */
+  var GRAPPOLO = o.grappolo || 20;      // metri: lo stesso posto da attraversare
+
+  function unSoloAvvisoPerPosto(mig, punti) {
+    if (!mig || mig.cosa !== 'attraversamento' || !dist) return;
+    (punti || []).forEach(function (p) {
+      if (!p || p === mig || p.cosa !== 'attraversamento') return;
+      if (dist(mig.lat, mig.lon, p.lat, p.lon) > GRAPPOLO) return;
+      var k = 'avanti:' + chiave(p);
+      if (!detti[k]) detti[k] = { q: ora(), lat: p.lat, lon: p.lon };
+    });
   }
 
   /* prossimo(): la cosa che stai passando adesso, o null. */
@@ -426,6 +454,32 @@ function Passaggi(opzioni) {
      cambia idea sul nome della strada: entro OBLIO metri, detta e'
      detta. Ripassandoci dopo si ridice, perche' nel frattempo ci si e'
      allontanati. */
+  /* ============================================================
+     QUELLO CHE NON E' STATO DETTO NON E' DETTO — 03/12/2026
+     Taranto, 2/12. Nei sessantacinque minuti Vince e' passato a due,
+     nove, dieci e undici metri da quattro posti col nome (Seaside,
+     Pizza Da Pazzi, Osaka, Old Fashion) e «Stai passando» non e' uscito
+     NEMMENO UNA VOLTA. Nel frattempo ha sentito ventitre' frasi di
+     attraversamento: in quel pezzo di citta' OpenStreetMap ha 335 punti
+     e 294 sono attraversamenti, l'88%. Gli attraversamenti sono avvisi e
+     passano sempre; il negozio accanto a cui passi no — se lei sta
+     parlando, l'app lo BUTTA («RESPIRO: sta gia parlando, lascio perdere
+     passaggio», alle 16:01:00 per Osaka e alle 16:02:03 per Old
+     Fashion).
+     Buttare la frase era giusto — «una cosa ambientale non si mette mai
+     in coda» (20/10) — ma qui si buttava anche il RICORDO: `prossimo()`
+     segnava il posto come detto nel momento in cui lo restituiva, non
+     quando usciva dalla bocca. Due secondi dopo lei taceva, lui era
+     ancora accanto al bar, e quel bar era gia' «detto» per sempre.
+     Adesso chi scarta la frase lo dice qui, e il posto torna libero: se
+     ci sei ancora accanto, al giro dopo si dice.
+     ============================================================ */
+  function scordati(d) {
+    if (!d || !d.cosa) return;
+    delete detti[chiave(d.cosa)];
+    delete detti['avanti:' + chiave(d.cosa)];
+  }
+
   function stradaNuova() {
     if (!doveEro || !dist) { detti = {}; return; }
     var tenuti = {};
@@ -437,7 +491,7 @@ function Passaggi(opzioni) {
     detti = tenuti;
   }
 
-  return { eUnAvviso: eUnAvviso, inArrivo: inArrivo, prossimo: prossimo, stradaNuova: stradaNuova, vaDetto: vaDetto, apertoAdesso: apertoAdesso, statoDi: statoDi };
+  return { eUnAvviso: eUnAvviso, inArrivo: inArrivo, prossimo: prossimo, stradaNuova: stradaNuova, scordati: scordati, vaDetto: vaDetto, apertoAdesso: apertoAdesso, statoDi: statoDi };
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Passaggi;

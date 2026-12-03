@@ -2176,8 +2176,11 @@
        venti metri e della via dove sei. Se il civico non porta scritta
        la via, si tiene solo se ce l'hai addosso (dodici metri).
      ============================================================ */
+  var civiciDetti = {};       // ogni numero una volta sola
+  var civiciQuanto = {};      // e quanto distava l'ultima volta che l'ho guardato
   function ilCivicoQui(qui) {
     if (!qui) return null;
+    var daSegnare = '';
     var trovato = ultimaStrada ? /(?:^|[\s,])(\d{1,4}[a-zA-Z]?)\s*$/.exec(ultimaStrada.trim()) : null;
     var numero = trovato ? trovato[1] : '';
     var viaDellaScritta = ultimaStrada
@@ -2185,12 +2188,53 @@
     if (numero && ultimaVia && viaDellaScritta && !uguali(ultimaVia, viaDellaScritta)) {
       numero = '';
     }
+    /* ============================================================
+       VENTI METRI A TARANTO ERANO QUATTRO VOLTE SU CENTO — 03/12/2026
+       «Dice qualche numero civico» (Vince, prima di Bari). Contato sulla
+       camminata di Taranto del 2/12: in tutto il rettangolo che ha
+       percorso OpenStreetMap ha 73 numeri civici, e nei 77 momenti in cui
+       poteva dirne uno ce n'era uno entro VENTI metri soltanto 3 volte —
+       il 4%. Ne ha detto uno in sessantacinque minuti, ed era giusto
+       cosi': il numero non c'era.
+       A sessanta metri i momenti diventano 30 su 77, il 39%. Ma un
+       numero a sessanta metri non e' il numero che hai addosso, e dirlo
+       secco — «siamo a Viale Virgilio 406» — manderebbe fuori strada chi
+       non vede. Quindi: fino a quindici metri si dice come prima, perche'
+       ce l'hai davvero addosso; oltre, si dice QUANTO MANCA, come l'app
+       fa per tutto il resto. La via resta obbligatoria: un numero senza
+       la via non orienta nessuno (25/10).
+       ============================================================ */
+    /* ---------- E OGNI NUMERO UNA VOLTA SOLA ---------- 03/12/2026
+       Allargando a sessanta metri, nella camminata di Taranto uscivano 24
+       numeri, ma erano otto numeri ripetuti: «Il 43 di Viale Virgilio, a
+       45 passi» quattro volte di fila mentre ci si avvicinava. E' la
+       raffica del 18/10 («numeri civici mai») in un'altra forma, e suona
+       rotta. Un numero detto non si ridice: restano gli otto, uno ogni
+       otto minuti. */
+    var quanto = 0;
     if (!numero) {
-      var vicinoCiv = null, dCiv = 20;
+      var vicinoCiv = null, dCiv = 60;
       (SERVIZI.civici || []).forEach(function (c) {
         if (!c.n) return;
+        var kc = String(c.n) + '@' + (c.via || '');
+        if (civiciDetti[kc]) return;
         var dd = posizione.dist(qui.lat, qui.lon, c.lat, c.lon);
+        if (dd >= 60) { delete civiciQuanto[kc]; return; }
+        /* ---------- UN NUMERO CHE SI AVVICINA SI ASPETTA ---------- 03/12
+           Il primo giro lo prendeva a cinquanta metri e poi era «detto»:
+           nella camminata di Taranto uscivano tutti a 30-55 metri, e
+           «Siamo a Viale Virgilio 43» — il numero che hai davvero addosso,
+           quello che orienta — non usciva mai.
+           Quindi: se ti sta venendo incontro, si aspetta. Si dice quando
+           ce l'hai addosso (quindici metri), o quando ha smesso di
+           avvicinarsi perche' l'hai passato o hai girato: allora e'
+           l'ultima occasione, e si dice con quanto manca. */
+        var prima = civiciQuanto[kc];
+        civiciQuanto[kc] = dd;
+        if (dd > 15 && (prima === undefined || dd < prima - 2)) return;
         if (dd >= dCiv) return;
+        /* senza la via scritta accanto si tiene solo quello che hai
+           addosso: a sessanta metri potrebbe essere di un'altra strada. */
         if (c.via) { if (!ultimaVia || !uguali(ultimaVia, c.via)) return; }
         else if (dd > 12) return;
         dCiv = dd; vicinoCiv = c;
@@ -2198,10 +2242,12 @@
       if (vicinoCiv) {
         numero = vicinoCiv.n;
         viaDellaScritta = vicinoCiv.via || viaDellaScritta;
+        quanto = Math.round(dCiv);
+        daSegnare = String(vicinoCiv.n) + '@' + (vicinoCiv.via || '');
       }
     }
     if (!numero) return null;
-    return { n: numero, via: ultimaVia || viaDellaScritta || '' };
+    return { n: numero, via: ultimaVia || viaDellaScritta || '', m: quanto, segna: daSegnare };
   }
   /* ============================================================
      IL GIRO DI PAROLE — ogni minuto e mezzo, e mai la stessa cosa
@@ -2303,9 +2349,17 @@
         Date.now() - ultimoCivico > 40000) {
       var civ = ilCivicoQui(qui);
       if (civ) {
-        fatte.push({ che: 'civico',
-                     testo: civ.via ? ('Siamo a ' + civ.via + ' ' + civ.n + '.')
-                                    : ('Siamo al numero ' + civ.n + '.') });
+        /* ADDOSSO si dice secco; piu' lontano si dice quanto manca. */
+        var testoCiv;
+        if (!civ.m || civ.m <= 15) {
+          testoCiv = civ.via ? ('Siamo a ' + civ.via + ' ' + civ.n + '.')
+                             : ('Siamo al numero ' + civ.n + '.');
+        } else {
+          testoCiv = civ.via ? ('Il ' + civ.n + ' di ' + civ.via + ', ' + scena.passi(civ.m) + '.')
+                             : ('Il numero ' + civ.n + ', ' + scena.passi(civ.m) + '.');
+        }
+        if (civ.segna) civiciDetti[civ.segna] = 1;
+        fatte.push({ che: 'civico', testo: testoCiv });
       }
     }
 
@@ -3965,12 +4019,22 @@
        posto adesso, o si lascia perdere — tanto camminando se ne
        presenta un'altra fra poco. */
     if (AMBIENTE[d.tipo] && !d.avviso && d.livello !== 'emergenza') {
+      /* ---------- E IL POSTO TORNA LIBERO ---------- 03/12/2026
+         Taranto: quattro posti col nome passati a 2-11 metri, «Stai
+         passando» mai uscito, e ventitre' frasi di attraversamento al
+         loro posto. Due delle quattro sono finite proprio qui sotto.
+         La frase si butta ancora — in coda non ci va — ma il posto non
+         si segna piu' come detto: se fra due secondi lei tace e tu ci
+         sei ancora accanto, si dice. Vale solo per `passaggio`: gli
+         altri ambientali (la scena, i cenni) hanno memorie loro. */
       if (Date.now() - ultimoAmbiente < RESPIRO) {
         diario('RESPIRO: ' + d.tipo + ' aspetta');
+        if (d.tipo === 'passaggio') passaggi.scordati(d);
         return;
       }
       if (voce.staParlando()) {
         diario('RESPIRO: sta già parlando, lascio perdere ' + d.tipo);
+        if (d.tipo === 'passaggio') passaggi.scordati(d);
         return;
       }
     }
