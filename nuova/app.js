@@ -258,7 +258,10 @@
      il 7/11. La voce gli chiede il permesso; ogni frase sentita, da
      qualunque strada arrivi, passa da lui. */
   var turno = Turno({ diario: diario, nomi: NOMI,
-                      eco: function () { return !!window.urbeaNonSenteSeStessa; } });
+                      eco: function () { return !!window.urbeaNonSenteSeStessa; },
+                      /* l'attesa di una risposta la sa l'app, non il vigile:
+                         gliela si chiede invece di tenerne due (3/12/2026) */
+                      aspetta: function () { return staAspettando(); } });
   var voce = MotoreVoce({ sintesi: sintesi, diario: diario, microfono: microfono,
                           cartellaClip: '../voce/clip/it/', vigile: turno });
 

@@ -73,7 +73,20 @@ function Turno(o) {
     diario('TURNO: ' + stato + ' → ' + nuovo + (perche ? ' (' + perche + ')' : ''));
     stato = nuovo;
   }
-  function aspettaViva() { return aspettaFino && ora() < aspettaFino; }
+  /* ---------- CHI SA CHE LEI ASPETTA UNA RISPOSTA ---------- 3/12/2026
+     `faiUnaDomanda()` qui sotto arma i trenta secondi, e cercata in tutti i
+     file NON LA CHIAMAVA NESSUNO: l'app tiene la sua attesa per conto suo
+     (`inAttesaDi` + `staAspettando()`, settanta richiami in app.js), e la
+     passa al vigile solo quando una frase e' GIA' arrivata. Risultato: lo
+     stato «aspetta» del vigile non esisteva mai, e nei trenta secondi in cui
+     lei aspetta una risposta continuava a dire tutto — invece di lasciare
+     il posto, dicendo solo il percorso (REGOLA 2).
+     Non si duplica la verita': si chiede a chi la sa. */
+  function aspettaViva() {
+    if (aspettaFino && ora() < aspettaFino) return true;
+    if (typeof o.aspetta === 'function') { try { return !!o.aspetta(); } catch (e) { return false; } }
+    return false;
+  }
   function base() { return aspettaViva() ? 'aspetta' : 'ascolto'; }
 
   /* ---------- parole, per l'eco ---------- */
