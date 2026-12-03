@@ -193,8 +193,40 @@ function Guida(opzioni) {
      qualcosa. Adesso un candidato che non ha NESSUNA parola in comune con
      quello che è stato chiesto si scarta: se restano solo quelli, si dice
      che non si è trovato, invece di incamminarsi. */
+  /* ============================================================
+     CHI CHIEDE UNA VIA VUOLE LA VIA — 03/12/2026
+     «Devo poter mettere un indirizzo e lei mi porta in quella via»
+     (Vince, prima di Bari). Provate dodici strade di Bari con la catena
+     vera: in QUATTRO casi su dodici la scelta finiva su un negozio di
+     quella strada invece che sulla strada.
+         «via Argiro»              -> Bistrot Argiro 52
+         «via Sparano»             -> Hana | Poke Aperisushi
+         «via Calefati»            -> Baxter Gallery
+         «lungomare Nazario Sauro» -> Sede della Citta' Metropolitana
+     Il candidato giusto c'era, ed era il PRIMO che arrivava: Via Argiro
+     e' il primo degli otto, e gli altri quattro sono negozi che hanno
+     «Via Argiro» come indirizzo, quindi il nome chiesto ce l'hanno
+     dentro uguale. La scala della citta' e del nome non li distingue.
+     E' lo stesso difetto del 16/10 («via dei Corazzieri n. 47» che
+     tirava fuori un ristorante a undici chilometri), visto da vicino.
+     La cura: se nel comando c'e' la parola «via», «corso», «piazza»,
+     «viale», «largo», «lungomare», «vico», «strada», «salita» o
+     «traversa», e fra i candidati c'e' almeno una STRADA, si guarda solo
+     fra le strade. Se strade non ce ne sono — «portami in via Veneto»
+     dove quella via non esiste ma c'e' un bar che si chiama cosi' —
+     resta tutto come prima e non si perde niente.
+     ============================================================ */
+  var PAROLA_DI_STRADA = /\b(?:via|viale|corso|piazza|piazzale|largo|lungomare|vico|vicolo|strada|salita|traversa|circonvallazione)\b/i;
+
+  function soloLeStrade(candidati, testo) {
+    if (!testo || !PAROLA_DI_STRADA.test(String(testo))) return candidati;
+    var strade = candidati.filter(function (c) { return c && c.strada; });
+    return strade.length ? strade : candidati;
+  }
+
   function scegli(candidati, parole, qui, testo) {
     if (!candidati || !candidati.length) return null;
+    candidati = soloLeStrade(candidati, testo);
 
     /* ============================================================
        «LARGO GIULIO ONESTI» NON E' UNA CITTA' — 8/11/2026
@@ -925,7 +957,7 @@ function Guida(opzioni) {
 
   return {
     vaiA: vaiA, passo: passo, lascia: lascia, dalComando: dalComando,
-    scegli: scegli, cittaNelTesto: cittaNelTesto, cittaCombacia: cittaCombacia,
+    scegli: scegli, soloLeStrade: soloLeStrade, cittaNelTesto: cittaNelTesto, cittaCombacia: cittaCombacia,
     leStrade: leStrade, elencoStrade: elencoStrade,
     parolePiene: parolePiene, unaLettera: unaLettera,
     /* esportata perche' il banco possa provarla: «poi puoi attraversa

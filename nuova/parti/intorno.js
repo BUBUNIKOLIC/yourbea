@@ -738,6 +738,17 @@ function Intorno(opzioni) {
           nome: [p.name, p.street, p.city].filter(Boolean).slice(0, 2).join(', ') || testo,
           citta: p.city || '', frazione: p.locality || p.district || '',
           provincia: p.county || '', regione: p.state || '',
+          /* CHE COSA E' QUESTO CANDIDATO: una strada o un negozio.
+             Photon lo dice (type «street», osm_key «highway») e lo
+             buttavamo via: chiedendo «portami in via Argiro», fra gli
+             otto candidati c'erano Via Argiro e quattro negozi di via
+             Argiro, e la scelta finiva sul Bistrot. Chi chiede una VIA
+             vuole la via. Lo usa parti/guida.js. */
+          /* e la fermata dell'autobus NON e' la strada: «lungomare
+             Nazario Sauro» finiva su «N.Sauro (Provincia)», una fermata
+             a 1386 metri. Photon la marca type «house», come i negozi;
+             la strada vera e' type «street». */
+          strada: (p.type === 'street' || (p.osm_key === 'highway' && p.type !== 'house')),
           lat: x.geometry.coordinates[1], lon: x.geometry.coordinates[0]
         };
       });
@@ -751,6 +762,9 @@ function Intorno(opzioni) {
           var pezzi = String(r.display_name || '').split(',').map(function (x) { return x.trim(); });
           return { nome: pezzi.slice(0, 2).join(', '), citta: pezzi[1] || '', frazione: '',
                    provincia: pezzi[2] || '', regione: pezzi[3] || '',
+                   strada: (r.class === 'highway' || r.type === 'residential' ||
+                            r.type === 'pedestrian' || r.type === 'tertiary' ||
+                            r.type === 'secondary' || r.type === 'primary'),
                    lat: parseFloat(r.lat), lon: parseFloat(r.lon) };
         });
       });
