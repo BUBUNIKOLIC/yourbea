@@ -2454,8 +2454,14 @@
     if (inc) fatte.push({ che: 'incrocio',
       testo: 'Il prossimo incrocio è ' + inc.nome + ', ' + scena.passi(inc.metri) + '.' });
 
-    /* 3. LA STRADA, se non l'ho gia' detta da poco */
-    if (Date.now() - (stradeDette[senzaAccenti(ultimaVia)] || 0) > 240000) {
+    /* 3. LA STRADA, se non l'ho gia' detta da poco.
+       MA NON IN UTILITA' — 08/12/2026. Vince: «non dire cosa sta
+       attraversando ma quello che deve attraversare o che incontra a
+       breve». «Stai percorrendo Viale Virgilio» e' l'altro modo di dire
+       «sei qui» a uno che ci sta camminando dentro: in Utilita' esce
+       dal giro. La strada che CAMBIA si dice ancora («Sei entrato in
+       via…»): quella e' una cosa che incontri, non dove sei. */
+    if (!perUtilita && Date.now() - (stradeDette[senzaAccenti(ultimaVia)] || 0) > 240000) {
       fatte.push({ che: 'strada', testo: 'Stai percorrendo ' + ultimaVia + '.' });
     }
 

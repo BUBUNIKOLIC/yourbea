@@ -948,11 +948,32 @@ function Guida(opzioni) {
     return { tipo: 'lascio', livello: 'guida', testo: 'Va bene, lascio perdere.' };
   }
 
-  /* dalComando(): «portami a ...» → il testo della meta, o null. */
+  /* dalComando(): «portami a ...» → il testo della meta, o null.
+     ------------------------------------------------------------------
+     08/12/2026 — «SOPRATTUTTO DEVE RICONOSCERE GLI INDIRIZZI CHE UN
+     CIECO GLI DA E LO DEVE GUIDARE» (Vince).
+     Provate quattordici frasi d'indirizzo: TRE non venivano riconosciute.
+     Due per un buco fra due file: la porta dei comandi (turno.js, PORTAMI)
+     accetta «portarmi», «riportarmi», «accompagnarmi», «portarti» — qui
+     c'erano solo «portami» e «accompagnami». Quindi «portarmi in via
+     Argiro» veniva sentito come comando, e poi non portava da nessuna
+     parte: silenzio.
+     La terza e' il parlato vero: «portami VIA Lago Trasimeno», senza
+     «in» davanti. Chi parla non mette la preposizione se la strada
+     comincia con «via». Allora, se dopo il verbo c'e' subito una parola
+     di strada, quella e' la meta.
+     «portami via di qui» resta fuori: e' «andiamocene», non un indirizzo. */
+  var VERBI_META = '(?:portami|portarmi|portarti|riportami|riportarmi|'
+                 + 'riaccompagnami|riaccompagnarmi|accompagnami|accompagnarmi|'
+                 + 'mi\\s+port(?:i|a)|voglio andare|devo andare|andare)';
   function dalComando(testo) {
     var t = normalizza(testo);
-    var m = t.match(/(?:portami|accompagnami|voglio andare|andare)\s+(?:in|a|al|alla|allo|ai|alle|verso)\s+(.{3,})/);
-    return m ? m[1] : null;
+    var m = t.match(new RegExp(VERBI_META + '\\s+(?:in|a|al|alla|allo|ai|alle|verso)\\s+(.{3,})'));
+    if (m) return m[1];
+    /* senza preposizione, ma solo davanti a una parola di strada */
+    m = t.match(new RegExp(VERBI_META + '\\s+(' + PAROLA_DI_STRADA.source + '\\s+.{3,})', 'i'));
+    if (m && !/^via\s+(?:di|da)\s+(?:qui|qua)\b/.test(m[1])) return m[1];
+    return null;
   }
 
   return {

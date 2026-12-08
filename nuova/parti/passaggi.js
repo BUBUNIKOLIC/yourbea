@@ -281,16 +281,29 @@ function Passaggi(opzioni) {
     if (!qui || typeof s.direzione !== 'number' || s.direzioneBuona === false) return null;
     if (ora() - ultimaVolta < OGNI) return null;
 
-    var mig = null, dmin = Infinity;
+    /* ---------- E ANCHE I POSTI COL NOME, PRIMA ---------- 08/12/2026
+       «Non dire cosa sta attraversando ma quello che deve attraversare o
+       che incontra a breve» (Vince). Qui dentro passavano solo gli
+       avvisi; il bar e la farmacia li diceva `prossimo` quando ci eri
+       davanti. Adesso entrano anche loro, con gli stessi occhi: davanti,
+       nel cono, entro quindici metri.
+       L'AVVISO VIENE PRIMA. Se nello stesso momento ci sono uno scalino e
+       un bar, si dice lo scalino: quello e' dove metti i piedi. */
+    var mig = null, dmin = Infinity, migAvviso = false;
     punti.forEach(function (p) {
-      if (!p || !eUnAvviso(p.cosa)) return;
+      if (!p) return;
+      var eAvviso = eUnAvviso(p.cosa);
+      if (!eAvviso && !vaDetto(p)) return;
       var k = 'avanti:' + chiave(p);
       if (detti[k]) return;
+      if (detti[chiave(p)]) return;         // gia' detto da `prossimo`
       var d = dist(qui.lat, qui.lon, p.lat, p.lon);
       if (d > DAVANTI) return;
       var rel = ((verso(qui.lat, qui.lon, p.lat, p.lon) - s.direzione + 540) % 360) - 180;
       if (Math.abs(rel) > CONO) return;
-      if (d < dmin) { dmin = d; mig = p; }
+      if (migAvviso && !eAvviso) return;    // l'avviso non si perde per un bar
+      if (eAvviso && !migAvviso) { dmin = d; mig = p; migAvviso = true; return; }
+      if (d < dmin) { dmin = d; mig = p; migAvviso = eAvviso; }
     });
     if (!mig) return null;
     detti['avanti:' + chiave(mig)] = { q: ora(), lat: mig.lat, lon: mig.lon };
@@ -301,6 +314,13 @@ function Passaggi(opzioni) {
        quelli stavano a sinistra. Chi non vede deve sapere se la cosa gli
        viene incontro o se gli resta di fianco. */
     var parteSua = daCheParte(qui, mig, s.direzione, s.direzioneBuona);
+    if (!migAvviso) {
+      /* un posto col nome: «Fra 20 passi sulla destra, Seaside — bar, aperto.» */
+      var come = comeLoChiamo(mig, s.quando);
+      return { tipo: 'passaggio', livello: 'guida', avviso: false, cosa: mig,
+               testo: 'Fra ' + inPassi(dmin) + conLaParte(parteSua) + ', ' +
+                      come.nome + come.coda + '.' };
+    }
     return {
     tipo: 'passaggio', livello: 'guida', avviso: true, cosa: mig,
              testo: 'Fra ' + inPassi(dmin) + ' incontrerai ' + dettagli(mig, true) +
@@ -334,6 +354,52 @@ function Passaggi(opzioni) {
     });
   }
 
+  /* ============================================================
+     NON QUELLO CHE STAI PASSANDO: QUELLO CHE INCONTRI — 08/12/2026
+     Vince, oggi, a lettere maiuscole: «NON DIRE COSA STA ATTRAVERSANDO
+     MA QUELLO CHE DEVE ATTRAVERSARE O CHE INCONTRA A BREVE. LA
+     DIFFERENZA E' QUELLA.»
+     E' la regola del 21/10 («dica dove deve andare o descriva, non dica
+     dove e'») detta sul caso che restava fuori. Rifatta oggi la sua
+     camminata di Taranto dentro l'app in linea, in Utilita': delle 25
+     frasi, DIECI erano «sei qui» — «Stai passando Seaside — bar», «Stai
+     passando Pizza Da Pazzi», «Sei sempre in Viale Virgilio» cinque
+     volte, «Stai percorrendo Viale Virgilio».
+     Gli attraversamenti erano gia' a posto (tutti e cinque detti prima,
+     «fra 10 passi incontrerai»); erano i POSTI COL NOME a essere detti
+     quando ci sei sopra. Adesso li dice `inArrivo`, prima, col lato e
+     coi passi — e `prossimo` non ripete quello che e' gia' stato
+     annunciato.
+     ============================================================ */
+  function comeLoChiamo(mig, quando) {
+    var nome = mig.nome || capo(mig.cosa), coda = '';
+    /* di una scala la cosa che conta sono i gradini e il corrimano; di uno
+       scivolo, se c'è il percorso tattile. Il resto è contorno. */
+    if (mig.cosa === 'scalini') {
+      nome = 'Scalini' + (mig.quanti ? ', ' + mig.quanti : '') + (mig.corrimano ? ', col corrimano' : '');
+      return { nome: nome, coda: '' };
+    }
+    if (mig.cosa === 'scivolo del marciapiede' && mig.tattile) {
+      return { nome: 'Scivolo col percorso tattile', coda: '' };
+    }
+    /* di una fermata la cosa che serve sono le LINEE: senza, sapere che
+       c'è una fermata non ti porta da nessuna parte. */
+    if (/fermata|stazione|metropolitana/.test(mig.cosa)) {
+      nome = (mig.nome ? capo(mig.cosa) + ' ' + mig.nome : capo(mig.cosa));
+      if (mig.linee) nome += ', ' + (String(mig.linee).indexOf(';') >= 0 ? 'linee ' : 'linea ') +
+                              String(mig.linee).replace(/;/g, ', ');
+      return { nome: nome, coda: '' };
+    }
+    /* se il nome non dice che cosa è, si aggiunge il tipo: «Da Mario» da
+       solo non fa capire che è un bar */
+    var tipo = (mig.nome && mig.cosa && mig.nome.toLowerCase().indexOf(mig.cosa.toLowerCase()) < 0)
+      ? (' — ' + mig.cosa) : '';
+    /* se la mappa sa gli orari e sono semplici, si dice se è aperto
+       adesso: andare fino a una farmacia chiusa è una camminata buttata. */
+    var aperto = apertoAdesso(mig.orari, quando);
+    return { nome: nome, coda: tipo + statoDi(mig.cosa || '', aperto) };
+  }
+
   /* prossimo(): la cosa che stai passando adesso, o null. */
   function prossimo(s) {
     var qui = s.qui, punti = s.punti || [];
@@ -345,6 +411,9 @@ function Passaggi(opzioni) {
       if (!vaDetto(p)) return;
       var k = chiave(p);
       if (detti[k]) return;                              // REGOLA 3
+      /* e NON si dice «stai passando» di una cosa che e' stata annunciata
+         prima: quella l'hai gia' sentita, coi passi e col lato (8/12). */
+      if (detti['avanti:' + k]) return;
       var d = dist(qui.lat, qui.lon, p.lat, p.lon);
       if (d > TRAVERSO) return;                          // REGOLA 1
       if (d < dmin) { dmin = d; mig = p; }
@@ -354,36 +423,16 @@ function Passaggi(opzioni) {
     detti[chiave(mig)] = { q: ora(), lat: mig.lat, lon: mig.lon };
     ultimaVolta = ora();
     var parte = daCheParte(qui, mig, s.direzione, s.direzioneBuona, dmin);
-    var nome = mig.nome || capo(mig.cosa);
-    /* di una scala la cosa che conta sono i gradini e il corrimano; di uno
-       scivolo, se c'è il percorso tattile. Il resto è contorno. */
-    if (mig.cosa === 'scalini') {
-      nome = 'Scalini' + (mig.quanti ? ', ' + mig.quanti : '') + (mig.corrimano ? ', col corrimano' : '');
-    }
-    if (mig.cosa === 'scivolo del marciapiede' && mig.tattile) nome = 'Scivolo col percorso tattile';
-    /* di una fermata la cosa che serve sono le LINEE: senza, sapere che
-       c'è una fermata non ti porta da nessuna parte. */
+    var come = comeLoChiamo(mig, s.quando);
     if (/fermata|stazione|metropolitana/.test(mig.cosa)) {
-      nome = (mig.nome ? capo(mig.cosa) + ' ' + mig.nome : capo(mig.cosa));
-      if (mig.linee) nome += ', ' + (String(mig.linee).indexOf(';') >= 0 ? 'linee ' : 'linea ') +
-                              String(mig.linee).replace(/;/g, ', ');
       return { tipo: 'passaggio', livello: 'guida', cosa: mig,
                avviso: eUnAvviso(mig.cosa),
-               testo: nome + (parte ? ', ' + parte : NON_SO_LA_PARTE) + '.' };
+               testo: come.nome + (parte ? ', ' + parte : NON_SO_LA_PARTE) + '.' };
     }
-    /* se il nome non dice che cosa è, si aggiunge il tipo: «Da Mario» da
-       solo non fa capire che è un bar */
-    var tipo = (mig.nome && mig.cosa && mig.nome.toLowerCase().indexOf(mig.cosa.toLowerCase()) < 0)
-      ? (' — ' + mig.cosa) : '';
-    /* se la mappa sa gli orari e sono semplici, si dice se è aperto
-       adesso: andare fino a una farmacia chiusa è una camminata buttata.
-       Gli orari di OpenStreetMap sanno essere complicatissimi: se non si
-       capiscono con certezza non si dice niente, mai un «è aperto» a caso. */
-    var aperto = apertoAdesso(mig.orari, s.quando);
-    var stato = statoDi(mig.cosa || '', aperto);
     return { tipo: 'passaggio', livello: eUnAvviso(mig.cosa) ? 'guida' : 'cenno', cosa: mig,
              avviso: eUnAvviso(mig.cosa),
-             testo: 'Stai passando ' + nome + tipo + stato + (parte ? ', ' + parte : NON_SO_LA_PARTE) + '.' };
+             testo: 'Stai passando ' + come.nome + come.coda +
+                    (parte ? ', ' + parte : NON_SO_LA_PARTE) + '.' };
   }
 
   function capo(t) { return String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1); }

@@ -754,19 +754,96 @@ function Intorno(opzioni) {
       });
     }).then(function (lista) {
       if (lista && lista.length) return lista;
-      // ripiego: Nominatim, senza riquadro se e' stata detta un'altra citta'
-      var u2 = 'https://nominatim.openstreetmap.org/search?format=json&limit=8&accept-language=it&q=' +
-               encodeURIComponent(testo);
-      return json(u2).then(function (j) {
-        return (j || []).map(function (r) {
+      /* ---------- IL RIPIEGO CERCAVA IN TUTTA ITALIA ---------- 08/12/2026
+         «SOPRATTUTTO DEVE RICONOSCERE GLI INDIRIZZI CHE UN CIECO GLI DA
+         E LO DEVE GUIDARE» (Vince).
+         Provato a Taranto, in Viale Virgilio, con l'app vera in linea.
+         Photon oggi risponde in 27 secondi: il limite e' 8, quindi scade
+         sempre e risponde solo questo ripiego. E il ripiego chiedeva il
+         nome nudo, senza dire da dove: per cinque vie vere di Taranto
+         tornava il primo omonimo d'Italia —
+           via di palma        -> Casandrino (Napoli)   256 km
+           via dante           -> Milano                858 km
+           corso umberto primo -> Montesilvano          340 km
+           viale virgilio      -> Napoli, Posillipo     259 km
+           via lago trasimeno  -> Mira (Venezia)        690 km
+         Nessuno entro 30 km, e giustamente parti/guida.js li buttava
+         tutti: «Questo indirizzo non l'ho trovato». Il commento qui
+         diceva «senza riquadro se e' stata detta un'altra citta'», ma il
+         riquadro non c'era mai stato.
+         Adesso si chiede DUE volte: prima qui attorno (riquadro di circa
+         trenta chilometri, bounded=1), e solo se qui attorno non c'e'
+         niente si chiede all'Italia intera — che e' il caso di «via
+         Gioberti, Latina» detto da Taranto. La regola del comune resta
+         dov'era, in parti/guida.js. */
+      var BORDO = 0.35;                       // gradi: ~39 km in alto, ~30 di lato
+      /* addressdetails=1: il comune, la provincia e la regione in chiaro.
+         Senza, i pezzi del display_name si contavano a posizione —
+         «Taranto Di Palma, Via Federico Di Palma, Tre Carrare, Borgo
+         Umbertino, Taranto, Puglia» metteva LA VIA al posto del comune,
+         e parti/guida.js si trovava un candidato che «abita» in «Via
+         Federico Di Palma». Da li' «SCELTA: nessun candidato in
+         «palma»», e l'indirizzo dato per non trovato. */
+      var base = 'https://nominatim.openstreetmap.org/search?format=json&limit=8' +
+                 '&addressdetails=1&accept-language=it&q=';
+      var riquadro = '&viewbox=' + (qui.lon - BORDO) + ',' + (qui.lat - BORDO) +
+                     ',' + (qui.lon + BORDO) + ',' + (qui.lat + BORDO) + '&bounded=1';
+      return json(base + encodeURIComponent(testo) + riquadro).then(function (vicino) {
+        if (vicino && vicino.length) {
+          diario('INDIRIZZO: ' + vicino.length + ' qui attorno (Nominatim col riquadro)');
+          return vicino;
+        }
+        diario('INDIRIZZO: niente qui attorno, cerco in tutta Italia');
+        return json(base + encodeURIComponent(testo));
+      }).then(function (j) {
+        var TIPI_DI_STRADA = ['residential', 'pedestrian', 'living_street', 'unclassified',
+                              'tertiary', 'secondary', 'primary', 'trunk', 'footway',
+                              'path', 'track', 'service', 'street'];
+        var lista = (j || []).map(function (r) {
+          var a = r.address || {};
+          var eStrada = (a.road && r.name === a.road) ||
+                        (r.class === 'highway' && TIPI_DI_STRADA.indexOf(r.type) >= 0);
           var pezzi = String(r.display_name || '').split(',').map(function (x) { return x.trim(); });
-          return { nome: pezzi.slice(0, 2).join(', '), citta: pezzi[1] || '', frazione: '',
-                   provincia: pezzi[2] || '', regione: pezzi[3] || '',
-                   strada: (r.class === 'highway' || r.type === 'residential' ||
-                            r.type === 'pedestrian' || r.type === 'tertiary' ||
-                            r.type === 'secondary' || r.type === 'primary'),
-                   lat: parseFloat(r.lat), lon: parseFloat(r.lon) };
+          return {
+            nome: r.name || pezzi[0] || '',
+            citta: a.city || a.town || a.village || a.municipality || '',
+            frazione: a.suburb || a.quarter || a.city_district || a.neighbourhood || a.hamlet || '',
+            provincia: a.county || '', regione: a.state || '',
+            strada: !!eStrada,
+            lat: parseFloat(r.lat), lon: parseFloat(r.lon)
+          };
         });
+        /* ---------- LA VIA C'E', MA NON FRA I RISULTATI ---------- 08/12/2026
+           Chiesto «via di palma» da Viale Virgilio, Nominatim torna TRE
+           cose e nessuna e' una strada: la fermata «Taranto Di Palma», il
+           bar «Palma D'oro» e l'autosalone «Palma Auto» di Ostuni. La via
+           vera si chiama «Via Federico Di Palma», e chi parla non dice il
+           nome di battesimo. Ma il `road` dei primi due E' «Via Federico
+           Di Palma», e il loro punto sta su quella via.
+           Allora da ogni risultato che NON e' una strada si tira fuori
+           anche la sua strada, una volta per nome. Chi ha chiesto una via
+           la ottiene, e soloLeStrade() in parti/guida.js preferisce quelle
+           ai negozi — che era la correzione del 3/12. */
+        var viste = {};
+        lista.forEach(function (c) { if (c.strada) viste[(c.nome || '').toLowerCase()] = 1; });
+        (j || []).forEach(function (r) {
+          var a = r.address || {};
+          if (!a.road) return;
+          var k = a.road.toLowerCase();
+          if (viste[k]) return;
+          viste[k] = 1;
+          lista.push({
+            nome: a.road,
+            citta: a.city || a.town || a.village || a.municipality || '',
+            frazione: a.suburb || a.quarter || a.city_district || a.neighbourhood || a.hamlet || '',
+            provincia: a.county || '', regione: a.state || '',
+            strada: true, daUnPosto: true,
+            lat: parseFloat(r.lat), lon: parseFloat(r.lon)
+          });
+        });
+        diario('INDIRIZZO: ' + lista.length + ' candidati (' +
+               lista.filter(function (c) { return c.strada; }).length + ' strade)');
+        return lista;
       });
     });
   }
