@@ -75,7 +75,7 @@ function PostiMiei(o) {
   function registra(nome, qui) {
     var n = nudo(nome);
     if (!n) return { tipo: 'non-capito', livello: 'guida',
-                     testo: 'Non ho capito come chiamarlo. Dimmi: registra casa, oppure registra medico.' };
+                     testo: 'Non ho capito come chiamarlo. Dimmi: Yourbea registra casa, oppure Yourbea registra medico.' };
     if (!qui || typeof qui.lat !== 'number') {
       return { tipo: 'niente-posizione', livello: 'guida',
                testo: 'Prima devo sapere dove sei. Aspetta che trovo la posizione, poi dimmelo di nuovo.' };
@@ -175,7 +175,7 @@ function PostiMiei(o) {
   function elenco(qui, quanti_) {
     if (!tutti.length) {
       return { tipo: 'posti', livello: 'guida',
-               testo: 'Non hai ancora segnato nessun posto. Quando sei davanti a uno, dimmi: registra casa, registra medico.' };
+               testo: 'Non hai ancora segnato nessun posto. Quando sei davanti a uno, dimmi: Yourbea registra casa, Yourbea registra medico.' };
     }
     var ord = tutti.slice();
     if (qui && typeof qui.lat === 'number') {
@@ -241,6 +241,14 @@ function PostiMiei(o) {
       if (due) return { cosa: 'percorso-fra', da: due.da, a: due.a };
       return { cosa: 'percorso-fra-chi', detto: mp[1] };
     }
+
+    /* ---------- «LA POSIZIONE DELLA FARMACIA» NON E' UN NOME ----------
+       08/12/2026. Vince: «registra posizione della farmacia». Provato:
+       il posto si chiamava «posizione della farmacia», e lei rispondeva
+       «Quando vuoi, dimmi "portami a posizione della farmacia"». Il nome
+       e' la farmacia; «la posizione di» e' il modo di chiedere, non il
+       nome del posto. Si toglie davanti, come si togliono gli articoli. */
+    t = t.replace(/^((?:registra|registrami|segna|segnami|memorizza|ricorda|tieni)\s+)(?:la\s+|il\s+)?(?:posizione|posto|punto|coordinate)\s+(?:di\s+|del\s+|della\s+|dello\s+|dei\s+|delle\s+|dell[\u2019']\s*)?/, '$1');
 
     /* segnare il posto dove sei */
     var mr = t.match(/^(?:registra|registrami|segna|segnami|memorizza|ricorda|tieni)\s+(?:questo come\s+|qui\s+)?(.+)$/);

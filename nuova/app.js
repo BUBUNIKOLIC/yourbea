@@ -5798,7 +5798,7 @@
        ricorda: si dicono prima quelli di tutti i giorni, e si dice
        che ce n'e' un secondo gruppo. Chi ne ha bisogno lo chiede. */
     if (ha('altri comandi', 'altro', 'cos altro sai fare', 'i percorsi')) {
-      voce.parla('I tuoi posti: dì «registra casa», oppure «registra il medico», e me lo segno dove sei. ' +
+      voce.parla('I tuoi posti: dì «Yourbea registra casa», oppure «Yourbea registra il medico», e me lo segno dove sei. ' +
                  'Poi «portami dal medico», e «che posti ho» per sentirli tutti. ' +
                  'E «fai il percorso casa medico», per sapere la strada fra due dei tuoi posti. ' +
                  'I percorsi camminati: dì «crea percorso» e cammina, e io me lo imparo; ' +
