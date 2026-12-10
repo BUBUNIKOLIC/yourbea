@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Deci: {1}. E corect?",
  "Ancora, per saperne di più.": "«Ancora», pentru mai multe.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Deschid WhatsApp către {1}, cu mesajul scris: strada și punctul pe hartă. Apasă trimite.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Atenție: harta nu are numerele acestei străzi, așa că te duc la jumătate. Pot greși cu {1} metri.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Atenție: harta nu are numerele acestei străzi, așa că te duc la jumătate.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», și numele persoanei tale de contact.",
  "Bene, {}{}. Allora andiamo.": "Bine, {1}{2}. Atunci mergem.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Bună ziua{1}, vrei Turism sau Ajutor zilnic?",

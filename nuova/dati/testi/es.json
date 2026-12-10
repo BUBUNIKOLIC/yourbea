@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Entonces: {1}. ¿Correcto?",
  "Ancora, per saperne di più.": "«Ancora», para saber más.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Abro WhatsApp con {1}, con el mensaje ya escrito: la calle y el punto en el mapa. Pulsa enviar.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Cuidado: el mapa no tiene los números de esta calle, así que te llevo a mitad de calle. Puedo equivocarme en {1} metros.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Cuidado: el mapa no tiene los números de esta calle, así que te llevo a mitad de calle.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», y el nombre de tu contacto.",
  "Bene, {}{}. Allora andiamo.": "Bien, {1}{2}. Vamos.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Buenos días{1}, ¿quieres Turismo o Ayuda diaria?",

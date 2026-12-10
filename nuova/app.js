@@ -3704,8 +3704,16 @@
         var comeRisolvere = eCasa
           ? ' Quando ci sei, fermati sulla porta e dimmi «casa è qui»: me lo segno esatto e non succede più.'
           : '';
-        voce.parla('Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di ' +
-                   (Math.round(scelto.incerto / 10) * 10) + ' metri.' + comeRisolvere,
+        /* ---------- NIENTE «POSSO SBAGLIARE DI CENTO METRI» ---------- 10/12/2026
+           Vince: «ma non può dire che può sbagliare di 100 metri».
+           Il numero non serve a chi non vede: non può correggerlo con
+           un'occhiata, e sentirselo dire prima di partire toglie
+           fiducia senza dargli niente in mano. Quello che gli serve lo
+           dice la frase da sé — la mappa non ha i civici, ti porto a
+           metà strada — e, per casa, come farlo smettere per sempre.
+           Il mezzo della via resta (è la correzione dei 400 metri del
+           20/10): cambia solo quello che si dice. */
+        voce.parla('Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.' + comeRisolvere,
                    { livello: voce.GUIDA, ancheSeUguale: true });
       }
       /* il nome che arriva dal cercatore spesso contiene gia' la citta'

@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Så: {1}. Er det rigtigt?",
  "Ancora, per saperne di più.": "«Ancora», for at høre mere.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Jeg åbner WhatsApp til {1}, med beskeden klar: gaden og punktet på kortet. Tryk send.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Pas på: kortet har ingen husnumre for denne gade, så jeg tager dig halvvejs. Jeg kan tage fejl med {1} meter.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Pas på: kortet har ingen husnumre for denne gade, så jeg tager dig halvvejs.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», og navnet på din kontakt.",
  "Bene, {}{}. Allora andiamo.": "Godt, {1}{2}. Så går vi.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Godmorgen{1}, vil du have Turisme eller Hverdagshjælp?",

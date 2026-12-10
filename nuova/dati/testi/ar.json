@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "إذن: {1}. هل هذا صحيح؟",
  "Ancora, per saperne di più.": "«Ancora» لمعرفة المزيد.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "أفتح واتساب إلى {1}، والرسالة مكتوبة: الشارع والنقطة على الخريطة. اضغط إرسال.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "تنبيه: الخريطة لا تحتوي أرقام هذا الشارع، لذا سآخذك إلى منتصفه. قد أخطئ بـ {1} متر.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "تنبيه: الخريطة لا تحتوي أرقام هذا الشارع، لذا سآخذك إلى منتصفه.{1}",
  "Avvisa, e il nome del tuo contatto.": "قل «Avvisa»، ثم اسم جهة الاتصال.",
  "Bene, {}{}. Allora andiamo.": "جيد، {1}{2}. هيا بنا.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "مرحباً{1}، تريد وضع السياحة أم المساعدة اليومية؟",

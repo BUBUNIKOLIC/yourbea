@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Alltså: {1}. Stämmer det?",
  "Ancora, per saperne di più.": "«Ancora», för att veta mer.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Jag öppnar WhatsApp till {1}, med meddelandet klart: gatan och punkten på kartan. Tryck skicka.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Obs: kartan har inga husnummer för den här gatan, så jag tar dig halvvägs. Jag kan ha {1} meter fel.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Obs: kartan har inga husnummer för den här gatan, så jag tar dig halvvägs.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», och namnet på din kontakt.",
  "Bene, {}{}. Allora andiamo.": "Bra, {1}{2}. Då går vi.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "God morgon{1}, vill du ha Turism eller Vardagshjälp?",

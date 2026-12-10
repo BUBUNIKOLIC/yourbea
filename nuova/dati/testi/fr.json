@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Alors : {1}. C’est bien ça ?",
  "Ancora, per saperne di più.": "«Ancora», pour en savoir plus.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "J’ouvre WhatsApp sur {1}, avec le message déjà écrit : la rue et le point sur la carte. Appuie sur envoyer.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Attention : la carte n’a pas les numéros de cette rue, je t’emmène donc à mi-chemin. Je peux me tromper de {1} mètres.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Attention : la carte n’a pas les numéros de cette rue, je t’emmène donc à mi-chemin.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», et le nom de ton contact.",
  "Bene, {}{}. Allora andiamo.": "Bien, {1}{2}. Allons-y.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Bonjour{1}, veux-tu le Tourisme ou l’Aide au quotidien ?",

@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Итак: {1}. Верно?",
  "Ancora, per saperne di più.": "«Ancora» — узнать больше.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Открываю WhatsApp на {1}, сообщение уже написано: улица и точка на карте. Нажми отправить.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Внимание: на карте нет номеров домов этой улицы, поэтому я отведу тебя на середину. Могу ошибиться на {1} метров.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Внимание: на карте нет номеров домов этой улицы, поэтому я отведу тебя на середину.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», и имя твоего контакта.",
  "Bene, {}{}. Allora andiamo.": "Хорошо, {1}{2}. Тогда идём.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Добрый день{1}, хочешь Туризм или Помощь в быту?",

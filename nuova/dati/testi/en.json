@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "So: {1}. Is that right?",
  "Ancora, per saperne di più.": "«Ancora», to hear more.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Opening WhatsApp to {1}, with the message ready: the street and the point on the map. Press send.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Careful: the map has no house numbers for this street, so I’ll take you halfway along it. I could be off by {1} metres.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Careful: the map has no house numbers for this street, so I’ll take you halfway along it.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», and the name of your contact.",
  "Bene, {}{}. Allora andiamo.": "Good, {1}{2}. Let’s go then.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Good morning{1}, would you like Tourism or Everyday help?",

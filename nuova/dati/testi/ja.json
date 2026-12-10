@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "では: {1}。合っていますか。",
  "Ancora, per saperne di più.": "「ancora」で、もっと詳しく。",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "{1}宛てにWhatsAppを開きます。通りと地図上の地点を書いたメッセージが入っています。送信を押してください。",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "注意: この通りの番地は地図にありません。通りの中ほどまで案内します。{1}メートルずれる可能性があります。{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "注意: この通りの番地は地図にありません。 通りの中ほどまで案内します。{1}",
  "Avvisa, e il nome del tuo contatto.": "「Avvisa」と、連絡先の名前を言ってください。",
  "Bene, {}{}. Allora andiamo.": "では、{1}{2}。行きましょう。",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "こんにちは{1}。観光モードと生活サポート、どちらにしますか。",

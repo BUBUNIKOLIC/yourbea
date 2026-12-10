@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "那么：{1}。对吗？",
  "Ancora, per saperne di più.": "说「ancora」，了解更多。",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "正在为{1}打开 WhatsApp，消息已写好：街道和地图上的位置。请按发送。",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "注意：地图上没有这条街的门牌号，所以我把你带到街道中段。可能有{1}米误差。{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "注意：地图上没有这条街的门牌号，所以我把你带到街道中段。{1}",
  "Avvisa, e il nome del tuo contatto.": "说「Avvisa」，再说你的联系人名字。",
  "Bene, {}{}. Allora andiamo.": "好的，{1}{2}。那我们走。",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "你好{1}，想要旅游模式还是日常辅助？",

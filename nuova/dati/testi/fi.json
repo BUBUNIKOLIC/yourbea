@@ -10,7 +10,7 @@
  "Allora: {}. È giusto?": "Siis: {1}. Onko oikein?",
  "Ancora, per saperne di più.": "«Ancora», jos haluat tietää lisää.",
  "Apro WhatsApp su {}, col messaggio già scritto: la via e il punto sulla mappa. Premi invia.": "Avaan WhatsAppin numeroon {1}, viesti valmiina: katu ja piste kartalla. Paina lähetä.",
- "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada. Posso sbagliare di {} metri.{}": "Huomio: kartalla ei ole tämän kadun numeroita, joten vien sinut puolivälin kohdalle. Voin erehtyä {1} metriä.{2}",
+ "Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.{}": "Huomio: kartalla ei ole tämän kadun numeroita, joten vien sinut puolivälin kohdalle.{1}",
  "Avvisa, e il nome del tuo contatto.": "«Avvisa», ja yhteyshenkilösi nimi.",
  "Bene, {}{}. Allora andiamo.": "Hyvä, {1}{2}. Mennään.",
  "Buongiorno{}, vuoi entrare in turismo o in utilità?": "Hyvää huomenta{1}, haluatko Matkailun vai Arkiavun?",
