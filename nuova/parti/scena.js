@@ -49,6 +49,9 @@ function Scena(opzioni) {
      cambia sempre un po' — un passo, un metro, un negozio diverso — e
      bastava quello per ridire la stessa cosa. */
   var dettiPezzi = {};
+  var paesaggiDetti = {};    /* quelli gia' detti e ancora li' accanto */
+  var chiPaesaggio = null;   /* CHI e' il paesaggio appena detto: il prato,
+                                non la frase. Vedi «STO CAZZO DI PRATO». */
   var QUANTO = { forma: 240000, alberi: 300000, attraversamenti: 180000, servizio: 150000,
                  paesaggio: 180000 };
 
@@ -191,7 +194,10 @@ function tipoGiaNelNome(cosa, nome) {
      Qui si guarda quello che hai di fianco — il lago, il parco, il bosco,
      il fiume — entro centocinquanta metri, perche' una cosa grande la
      senti e ti orienta anche da lontano. */
-  var GRANDI = { lago: 1, bosco: 1, fiume: 1, spiaggia: 1, prato: 1, parco: 1,
+  /* il prato e' fuori da qui per sempre — 10/12/2026, vedi NIENTE PRATO
+     in parti/intorno.js. Anche se un giorno nei dati ricomparisse, da
+     qui non si dice. */
+  var GRANDI = { lago: 1, bosco: 1, fiume: 1, spiaggia: 1, parco: 1,
                  giardino: 1, 'riserva naturale': 1, 'zona umida': 1, macchia: 1 };
   function ilPaesaggio(qui, aree, direzione, buona) {
     var mig = null, dmin = Infinity;
@@ -205,7 +211,22 @@ function tipoGiaNelNome(cosa, nome) {
       if (dm > 150) return;
       if (dm < dmin) { dmin = dm; mig = { a: a, m: dm, p: vicino }; }
     });
-    if (!mig) return null;
+    /* chi e' ancora qui accanto: gli altri si dimenticano, cosi' se esci
+       dal paese e ci torni il lago te lo ridice. */
+    var ancoraQui = {};
+    (aree || []).forEach(function (a) {
+      if (!a || !a.punti || !a.punti.length || !GRANDI[a.cosa]) return;
+      var dd = Infinity;
+      a.punti.forEach(function (p) {
+        var d = dist(qui.lat, qui.lon, p[0], p[1]); if (d < dd) dd = d;
+      });
+      if (dd <= 400) ancoraQui[a.cosa + '|' + (a.nome || '')] = 1;
+    });
+    Object.keys(paesaggiDetti).forEach(function (k) {
+      if (!ancoraQui[k]) delete paesaggiDetti[k];
+    });
+    if (!mig) { chiPaesaggio = null; return null; }
+    chiPaesaggio = mig.a.cosa + '|' + (mig.a.nome || '');
     var parte = daCheParte(qui, mig.p[0], mig.p[1], direzione, buona);
     var gia = tipoGiaNelNome(mig.a.cosa, mig.a.nome);
     var come = mig.a.nome ? (gia ? mig.a.nome : (mig.a.cosa + ' ' + mig.a.nome))
@@ -308,6 +329,23 @@ function tipoGiaNelNome(cosa, nome) {
      niente di nuovo, la terza danno fastidio. Ogni genere di cosa ha il suo
      tempo di riposo, e il confronto è sul SENSO — «due attraversamenti» e
      «tre attraversamenti» sono la stessa notizia. */
+  /* ---------- «STO CAZZO DI PRATO», SECONDA PARTE ---------- 10/12/2026
+     Dopo la prima correzione il prato passava da dieci volte a due in
+     cinque minuti: due volte sono ancora due, e Vince l'ha ridetto
+     mentre lo provava («continua a parlare del prato»). Un prato non
+     diventa una notizia nuova perche' sono passati tre minuti: e' la'
+     e non si muove. Allora si dice UNA VOLTA e basta, finche' ti resta
+     accanto; appena esce dai quattrocento metri si dimentica, cosi' se
+     torni te lo ridice. Quello che cambia (gli attraversamenti, i
+     negozi, la forma della strada) ha il suo tempo di riposo come
+     prima: qui cambia solo il paesaggio. */
+  function frescoPaesaggio() {
+    if (!chiPaesaggio) return false;
+    if (paesaggiDetti[chiPaesaggio]) return false;
+    paesaggiDetti[chiPaesaggio] = ora();
+    return true;
+  }
+
   function fresco(genere, chiave) {
     var k = genere + '|' + String(chiave);
     var quando = dettiPezzi[k] || 0;
@@ -346,8 +384,21 @@ function tipoGiaNelNome(cosa, nome) {
     if (capo1) pezzi.push(capo1);
 
     /* il paesaggio prima degli alberi: il lago orienta piu' di un filare */
+    /* ---------- «STO CAZZO DI PRATO» ---------- 10/12/2026
+       Vince, dopo averlo sentito tutto il giorno. Contati nei diari del
+       suo telefono: il prato detto 63 volte, e 39 volte ridetto entro
+       cinque minuti — tre volte di fila ogni 33 secondi in via
+       Georgiche (2/12), una volta dopo 10 secondi a Riga (17/11).
+       Due cause, tutte e due qui sotto:
+       1. il riposo si contava sulla FRASE, e la frase cambia da sola:
+          «un prato», «un prato dietro di te», «un prato sulla destra»
+          — il lato si sorteggia sotto l'errore del GPS, e ogni lato
+          nuovo era una notizia nuova. Adesso si conta su CHI e': il
+          prato e' quel prato, da qualunque parte stia.
+       2. il ripasso (comunqueQualcosa) lo diceva senza chiedere
+          niente a nessuno. Adesso passa dalla stessa porta. */
     var pae = ilPaesaggio(qui, mappa.aree, d, buona);
-    if (pae && fresco('paesaggio', pae.replace(/\d+/g, ''))) pezzi.push(pae);
+    if (pae && frescoPaesaggio()) pezzi.push(pae);
 
     var alb = alberi(qui, mappa.alberi, d, buona);
     if (alb && fresco('alberi', alb.replace(/\d+/g, ''))) pezzi.push(alb);
@@ -418,7 +469,7 @@ function tipoGiaNelNome(cosa, nome) {
   function capo(t) { return String(t).charAt(0).toUpperCase() + String(t).slice(1); }
 
   function dimentica() { ultima = ''; ultimaQuando = 0; }
-  function dimenticaTutto() { dimentica(); dettiPezzi = {}; dimenticaILati(); }
+  function dimenticaTutto() { dimentica(); dettiPezzi = {}; paesaggiDetti = {}; dimenticaILati(); }
 
   /* ============================================================
      QUANDO LA VIA NON SI SA: SI DICE COSA HAI AI LATI
@@ -558,7 +609,8 @@ function tipoGiaNelNome(cosa, nome) {
       /* nessun servizio: il paesaggio, e almeno com'e' fatto il posto */
       var paesaggio = ilPaesaggio(qui, (s.mappa || {}).aree || [],
                                   s.direzione, s.direzioneBuona !== false);
-      if (paesaggio && !(suoNome && paesaggio.toLowerCase().indexOf(suoNome) >= 0)) {
+      if (paesaggio && !(suoNome && paesaggio.toLowerCase().indexOf(suoNome) >= 0) &&
+          frescoPaesaggio()) {
         pezzi.push(paesaggio);
       }
     }
@@ -568,7 +620,8 @@ function tipoGiaNelNome(cosa, nome) {
       var pae2 = ilPaesaggio(qui, (s.mappa || {}).aree || [],
                              s.direzione, s.direzioneBuona !== false);
       if (pae2 && pezzi.indexOf(pae2) < 0 &&
-          !(suoNome && pae2.toLowerCase().indexOf(suoNome) >= 0)) pezzi.push(pae2);
+          !(suoNome && pae2.toLowerCase().indexOf(suoNome) >= 0) &&
+          frescoPaesaggio()) pezzi.push(pae2);
     }
     if (!pezzi.length) return null;
     var testo = pezzi.length > 1

@@ -272,7 +272,31 @@ function Turno(o) {
      di parlare in italiano, e resta fuori. Chi vuole farsi portare
      dice «portami», che invece ci sta. */
   /\b(?:farmaci[ae]|stazione|fermata|metropolitana|supermercato|bancomat|ristorante|negozio)\b/i,
-  /\battraversament[oi]\b|\bscivol[oi]\b|\bscalin[oi]\b|\bsemaforo\b/i
+  /\battraversament[oi]\b|\bscivol[oi]\b|\bscalin[oi]\b|\bsemaforo\b/i,
+  /* ---------- I COMANDI CHE L'APP INSEGNA ---------- 10/12/2026
+     Vince: «metti i comandi». Quando le chiedi i comandi, l'app ne
+     legge diciannove; dieci li insegnava e la porta li buttava lo
+     stesso. Chi non vede ripete quello che ha appena sentito, e non
+     succedeva niente: il difetto e' quello di «yourbea registra
+     medico» del 9/12, visto dall'altra parte.
+     Si aprono come «utilita'» (10/12), non mettendoci il nome davanti.
+
+     DUE MISURE, perche' la porta serve a non raccogliere le
+     chiacchiere: le parole che in italiano si dicono tutti i giorni
+     entrano SOLO se sono tutta la frase — «non e' ancora pronto»,
+     «dimmi tutto quello che sai» restano fuori, «ancora» da solo
+     entra. Quelle che nessuno dice per caso entrano anche in mezzo
+     a una frase. «avvisa» vuole il nome dietro («avvisa Marco»),
+     quindi basta che cominci la frase. */
+  /* provate 21 chiacchiere vere con queste parole dentro: con la frase
+     intera ne entravano due — «chiedi aiuto a tuo fratello» (che chiama
+     i soccorsi!) e «solo monumenti antichi mi interessano». Adesso
+     zero. */
+  /^(?:(?:ok|ehi|senti|allora|e|poi|ma|si|no)[,\s]+){0,2}(?:ancora|passeggiate|dimmi tutto|solo monumenti|chiedi aiuto|aiuto)[\s,.!?]*$/i,
+  /^(?:(?:ok|ehi|senti|allora)[,\s]+){0,2}avvisa\b/i,
+  /\bche numero siamo\b/i,
+  /\bcosa c['\u2019]?[e\u00e8]\s+(?:qui|intorno|attorno|in giro)\b/i,
+  /\bcammina\s+liber[oa]\b/i
   ];
   function siPuoDireSoloALei(t) {
   for (var i = 0; i < SOLO_A_LEI.length; i++) if (SOLO_A_LEI[i].test(t)) return true;

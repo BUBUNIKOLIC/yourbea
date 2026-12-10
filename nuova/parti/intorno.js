@@ -151,12 +151,21 @@ function Intorno(opzioni) {
        paesaggio, che per chi non vede e' meta' di dov'e'. */
     'natural:water': 'lago', 'natural:wood': 'bosco', 'natural:scrub': 'macchia',
     'natural:beach': 'spiaggia', 'natural:wetland': 'zona umida',
-    'landuse:forest': 'bosco', 'landuse:grass': 'prato',
-    'landuse:meadow': 'prato', 'landuse:village_green': 'prato',
+    /* ---------- NIENTE PRATO ---------- 10/12/2026
+       «hai rotto il cazzo, niente prato, non voglio ascoltare nulla»
+       (Vince, provandola). Nei diari del suo telefono il prato era
+       detto 63 volte, 39 ridette entro cinque minuti: ma il punto non
+       e' quante volte. Un prato non e' un posto e non ti orienta — e'
+       un pezzo di erba che in OpenStreetMap sta attaccato a mezza
+       citta' (landuse:grass sono anche le aiuole degli spartitraffico).
+       Quindi non entra piu' nei dati: non nel paesaggio, non in «cosa
+       c'e' intorno», non in Turismo. Il bosco, il lago, il fiume e la
+       spiaggia restano: quelli sono posti. */
+    'landuse:forest': 'bosco',
     'waterway:riverbank': 'fiume', 'leisure:nature_reserve': 'riserva naturale'
   };
   var SENZA_NOME_VA_BENE = { parco: 1, piazza: 1, chiesa: 1, stazione: 1, mercato: 1, monumento: 1, museo: 1,
-                             lago: 1, bosco: 1, spiaggia: 1, fiume: 1, prato: 1, 'riserva naturale': 1 };
+                             lago: 1, bosco: 1, spiaggia: 1, fiume: 1, 'riserva naturale': 1 };
 
   function servizi(lat, lon) {
     var k = chiave(lat, lon, 3);
