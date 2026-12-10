@@ -440,7 +440,7 @@
       percorsoDaMandare = percorso;
       if (chiediAllaRubrica(aChi, 'percorso')) return;
       percorsoDaMandare = null;
-      voce.parla('Il numero di ' + maiuscolaNome(aChi) + ' non ce l\'ho. Scrivilo nel cassetto, oppure dimmi «manda il percorso» e lo scelgo dal telefono.',
+      voce.parla('Il numero di ' + maiuscolaNome(aChi) + ' non ce l\'ho. Scrivilo nel cassetto, oppure dimmi «Yourbea manda il percorso» e lo scelgo dal telefono.',
                  { livello: voce.GUIDA, ancheSeUguale: true });
       return;
     }
@@ -968,7 +968,7 @@
     scadenzaDetta = abbonamento.scadenza;
     try { localStorage.setItem('yourbea2-pass-detto', String(scadenzaDetta)); } catch (e) {}
     diario('PASS finito: lo dico una volta');
-    voce.parla('Il pass di sette giorni è finito. Se vuoi continuare a sentire i racconti, dimmi «compra» e ne prendo un altro. Per il resto — le strade, i negozi, «portami a» — l\'app resta come prima, e non si paga.',
+    voce.parla('Il pass di sette giorni è finito. Se vuoi continuare a sentire i racconti, dimmi «Yourbea compra» e ne prendo un altro. Per il resto — le strade, i negozi, «portami a» — l\'app resta come prima, e non si paga.',
                { livello: voce.GUIDA, ancheSeUguale: true });
   }, 60000);
 
@@ -3193,7 +3193,7 @@
       var pm = percorsoDaMandare; percorsoDaMandare = null;
       if (numero && pm) { mandaIlPercorso(pm, nome || chiesto.nome); return; }
       voce.parla(numero
-        ? 'Ho perso il percorso per strada. Ridimmi: manda il percorso.'
+        ? 'Ho perso il percorso per strada. Ridimmi: Yourbea manda il percorso.'
         : 'In rubrica ' + (chiesto.nome || nome) + ' non lo trovo. Dimmi «manda il percorso» e lo scelgo dal telefono.',
         { livello: voce.GUIDA, ancheSeUguale: true });
       return;
@@ -5407,7 +5407,15 @@
       }
     }
 
-    var pq0 = posti.dallaVoce(grezzo);
+    /* ---------- COL NOME DAVANTI NON CAPIVA ---------- 09/12/2026
+       Vince ha chiesto che l'app insegni «Yourbea registra medico», col
+       nome. Provando tutti i comandi che insegna, col nome davanti, uno
+       non arriva: «yourbea che posti ho» rispondeva «Turismo o utilità?»,
+       perche' le frasi dell'elenco in postiMiei sono ancorate a inizio
+       riga (^che posti ho$) e il nome resta attaccato. I contributi
+       invece lo tolleravano gia'.
+       Si toglie il nome davanti, come si fa quando si cerca un posto. */
+    var pq0 = posti.dallaVoce(senzaIlNomeDavanti(grezzo));
     if (pq0) {
       var sp0 = posizione.leggi();
       if (pq0.cosa === 'registra') {
@@ -5446,7 +5454,7 @@
         return true;
       }
       if (pq0.cosa === 'percorso-fra-chi') {
-        voce.parla('Non so quali sono. Dimmi «che posti ho» e te li elenco.',
+        voce.parla('Non so quali sono. Dimmi «Yourbea che posti ho» e te li elenco.',
                    { livello: voce.GUIDA, ancheSeUguale: true });
         return true;
       }
@@ -5543,7 +5551,7 @@
       var sf = posizione.leggi();
       var metaF = faro.laMeta() || (guida.meta()) || (casaPunto ? { n: 'casa tua', lat: casaPunto.lat, lon: casaPunto.lon } : null);
       if (!metaF) {
-        voce.parla('Su cosa? Dimmi prima dove vuoi andare, oppure segna casa con «casa è qui».',
+        voce.parla('Su cosa? Dimmi prima dove vuoi andare, oppure segna casa con «Yourbea casa è qui».',
                    { livello: voce.GUIDA, ancheSeUguale: true });
         return true;
       }
@@ -5575,7 +5583,7 @@
         voce.parla(quanti.length
           ? ((pv.quale ? 'Un percorso per ' + pv.quale + ' non ce l\'ho. ' : 'Quale? ') +
              'Hai: ' + quanti.map(function (x) { return x.nome || 'uno senza nome'; }).join(', ') + '.')
-          : 'Non hai ancora nessun percorso tuo. Dimmi «crea percorso» e cammina: lo imparo da te.',
+          : 'Non hai ancora nessun percorso tuo. Dimmi «Yourbea crea percorso» e cammina: lo imparo da te.',
           { livello: voce.GUIDA, ancheSeUguale: true });
         return true;
       }
@@ -5594,7 +5602,7 @@
       voce.parla(lista.length
         ? ('Hai ' + lista.length + (lista.length === 1 ? ' percorso: ' : ' percorsi: ') +
            lista.map(function (x) { return x.nome; }).join(', ') + '.')
-        : 'Non hai ancora nessun percorso tuo. Dimmi «crea percorso» e cammina: lo imparo da te.',
+        : 'Non hai ancora nessun percorso tuo. Dimmi «Yourbea crea percorso» e cammina: lo imparo da te.',
         { livello: voce.GUIDA, ancheSeUguale: true });
       return true;
     }
@@ -5638,7 +5646,7 @@
         /\bmisura(mi)? il (mio )?passo\b/.test(t)) {
       try { localStorage.removeItem('yourbea2-passo'); } catch (e) {}
       laDistanza.dimentica();
-      voce.parla('Va bene. Dimmi «crea un percorso» e cammina un centinaio di metri: lo rimisuro mentre cammini.',
+      voce.parla('Va bene. Dimmi «Yourbea crea un percorso» e cammina un centinaio di metri: lo rimisuro mentre cammini.',
                  { livello: voce.GUIDA, ancheSeUguale: true });
       return true;
     }
@@ -5799,11 +5807,11 @@
        che ce n'e' un secondo gruppo. Chi ne ha bisogno lo chiede. */
     if (ha('altri comandi', 'altro', 'cos altro sai fare', 'i percorsi')) {
       voce.parla('I tuoi posti: dì «Yourbea registra casa», oppure «Yourbea registra il medico», e me lo segno dove sei. ' +
-                 'Poi «portami dal medico», e «che posti ho» per sentirli tutti. ' +
+                 'Poi «portami dal medico», e «Yourbea che posti ho» per sentirli tutti. ' +
                  'E «fai il percorso casa medico», per sapere la strada fra due dei tuoi posti. ' +
-                 'I percorsi camminati: dì «crea percorso» e cammina, e io me lo imparo; ' +
+                 'I percorsi camminati: dì «Yourbea crea percorso» e cammina, e io me lo imparo; ' +
                  'quando passi in un punto che conta dimmi «segna qui» e cosa c\'è. Alla fine, «ho finito». ' +
-                 'Poi «che percorsi ho», «seguimi il percorso del medico», «manda il percorso». ' +
+                 'Poi «che percorsi ho», «seguimi il percorso del medico», «Yourbea manda il percorso». ' +
                  'In Turismo: «passeggiate» per i giri a tappe, e «comincia la prima». ' +
                  'E «solo monumenti», oppure «dimmi tutto».',
                  { livello: voce.GUIDA, ancheSeUguale: true });
@@ -5842,7 +5850,7 @@
           'Chiedi aiuto, e chiamo i soccorsi dicendoti prima dove sei. ' +
           'Avvisa, e il nome del tuo contatto. ' +
           'Ferma, per farmi stare zitta. ' +
-          'Per il resto, dimmi: altri comandi.'
+          'Per il resto, dimmi: Yourbea altri comandi.'
         : 'In Utilità puoi dire: portami a casa. ' +
           'Portami a, e un indirizzo. ' +
           'Cammina libero. ' +
@@ -5850,12 +5858,12 @@
           'Che numero siamo. ' +
           'Dove sono. ' +
           'Leggi, e ti leggo col telefono un cartello, un citofono, il numero dell\'autobus. ' +
-          'I miei posti, oppure crea un percorso. ' +
+          'Yourbea i miei posti, oppure Yourbea crea un percorso. ' +
           'Turismo, per passare all\'altro modo. ' +
           'Chiedi aiuto, e chiamo i soccorsi dicendoti prima dove sei. ' +
           'Avvisa, e il nome del tuo contatto. ' +
           'Ferma, per farmi stare zitta. ' +
-          'Per il resto, dimmi: altri comandi.',
+          'Per il resto, dimmi: Yourbea altri comandi.',
         { livello: voce.GUIDA, ancheSeUguale: true });
       return true;
     }
@@ -5901,7 +5909,7 @@
         diario('NON CAPITO alla porta: ridico la domanda — ' + t.slice(0, 40));
         return true;
       }
-      voce.parla('Questa non l\'ho capita. Se vuoi, dimmi «comandi» e ti dico cosa so fare.',
+      voce.parla('Questa non l\'ho capita. Se vuoi, dimmi «Yourbea comandi» e ti dico cosa so fare.',
                  { livello: voce.GUIDA, ancheSeUguale: true });
       diario('NON CAPITO (ma era per noi): ' + t.slice(0, 40));
       return true;
@@ -6665,7 +6673,7 @@
          parla con un amico accanto. Ma una frase scritta nel campo non
          può essere di nessun altro: se non si capisce, si dice. */
       if (!comando(t)) {
-        voce.parla('Questa non l\'ho capita. Se vuoi, dimmi «comandi» e ti dico cosa so fare.',
+        voce.parla('Questa non l\'ho capita. Se vuoi, dimmi «Yourbea comandi» e ti dico cosa so fare.',
                    { livello: voce.GUIDA, ancheSeUguale: true });
       }
     });
