@@ -628,9 +628,16 @@ function tipoGiaNelNome(cosa, nome) {
       ? (pezzi[0] + '. ' + capo(pezzi.slice(1).join('; ')) + '.')
       : (pezzi[0] + '.');
     /* e due volte di fila la stessa, nemmeno qui */
-    /* la stessa frase identica non due volte di fila: venticinque
-       secondi, cosi' a trenta il ripasso dopo puo' partire. */
-    if (testo === ultimoRipasso && ora() - ultimoRipassoQuando < 25000) return null;
+    /* ---------- «NON VOGLIO ASCOLTARE LE FRASI» ---------- 10/12/2026
+       Vince, provandola stamattina. Il ripasso ripeteva la stessa frase
+       ogni mezzo minuto: in via Georgiche (2/12) «Sei sempre in Via
+       Georgiche» dieci volte in cinque minuti. Era colpa di questi
+       venticinque secondi: passati quelli la frase tornava identica,
+       per sempre, anche se intorno non era cambiato niente.
+       Adesso la stessa frase NON si ridice. Si tace, e si riparla
+       quando c'e' qualcosa di diverso da dire. Il silenzio non e' un
+       difetto: una cosa che non cambia non e' una notizia. */
+    if (testo === ultimoRipasso) return null;
     ultimoRipasso = testo; ultimoRipassoQuando = ora();
     return { tipo: 'scena', livello: 'cenno', testo: testo };
   }
