@@ -250,7 +250,13 @@ function Turno(o) {
   var SOLO_A_LEI = [
   /\b(?:portami|riportami|accompagnami|riaccompagnami)\b/i,
   /\b(?:ferma(?:ti|mi|to|te)?|affermati|firmati|zitt[oiae]|silenzio|basta)\b/i,
-  /\butilit[a\u00e0]\b|\bturismo\b/i,
+  /* «UTILITÀ» CON L'ACCENTO NON ENTRAVA — 10/12/2026. Il riconoscitore
+     scrive «utilità» con la à, e il \b dopo una lettera che non e' A-Z
+     non vale mai: la condizione cadeva, e il comando piu' importante dei
+     due modi restava fuori mentre «turismo» entrava sempre. Misurato:
+     frase('utilita') entrava, frase('utilità') no. Al posto del \b si
+     guarda che dopo non ci sia un'altra lettera, accentate comprese. */
+  /\butilit[a\u00e0](?![a-z\u00e0-\u00ff])|\bturismo\b/i,
   /\bcammin(?:ata|are|iamo)\s+liber[oa]\b/i,
   /\b(?:qui|qua)\b[\s,]*(?:c['\u2019]?[e\u00e8]|ci sono|ci stanno|e|\u00e8)\s+\S/i,
     /* una parolina davanti al «c'e'» ci sta: «Bello c'e' Moreschi caffe'
