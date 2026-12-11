@@ -169,13 +169,20 @@
        l'altra — e se quella usa le clip incise, la prima continua sotto,
        perche' una clip non spegne la voce di sistema.
        L'utterance sa quando ha finito: basta chiederglielo. */
-    parla: function (t, quandoFinisce) {
+    /* ---------- «DILLO A VOLUME BASSISSIMO» ---------- 10/12/2026
+       Vince, dopo «non voglio ascoltare le frasi»: i cenni (la scena, il
+       ripasso, i racconti) devono restare sotto, non in faccia. Chi
+       chiama passa il volume; senza volume si parla come prima. Le
+       svolte, gli avvisi e l'emergenza non passano mai da qui bassi:
+       quelli devono sentirsi. */
+    parla: function (t, quandoFinisce, volume) {
       try {
         if (!window.speechSynthesis) { if (quandoFinisce) quandoFinisce(); return; }
         t = pronuncia.sistema(t);
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(t);
         u.lang = 'it-IT'; u.rate = 0.98;
+        if (typeof volume === 'number') u.volume = Math.max(0, Math.min(1, volume));
         var voci = window.speechSynthesis.getVoices().filter(function (v) { return /^it/i.test(v.lang.replace('_', '-')); });
         // la stessa voce delle clip, se c'è: due voci diverse si sentono
         for (var i = 0; i < voci.length; i++) if (/alice/i.test(voci[i].name || '')) { u.voice = voci[i]; break; }
@@ -851,9 +858,27 @@
        true, quindi riguardarlo qui vorrebbe dire non riaprire mai. */
     setTimeout(function () { try { apriAscolto(); } catch (e) {} }, 400);
   }
+  /* ---------- NEL GUSCIO L'ORECCHIO LO RIFA' IL GUSCIO ---------- 11/12/2026
+     La toppa qui sopra e' del 19/11, e il commento lo diceva: «il guscio
+     va corretto lo stesso — e' li' il difetto». Il guscio E' stato
+     corretto (adesso alla fine dell'interruzione fa sempre
+     spegni()+apriMicrofono()), e da allora rimediano in DUE.
+     Latina, 11/12, 15:01:19, un secondo solo:
+         ORECCHIO: spento (10 pezzi buoni) / acceso   <- il guscio
+         ORECCHIO RIFATTO: l'audio e' tornato         <- questa riga
+         ORECCHIO: spento (10 pezzi buoni) / acceso   <- di nuovo
+     Due accensioni, due catene di riprove, 447 pezzi «non parte» in
+     quattro minuti e zero frasi sentite fino alla chiusura.
+     Nel guscio quindi non si rifa' niente: si riprende la voce e si
+     lascia fare a lui. Nel browser non c'e' nessun guscio che rimedi, e
+     la toppa resta. */
   window.urbeaAudioTornato = function () {
     turno.interruzioneFinisce();     // regola 7: finita l'interruzione si riprende
     try { voce.riprendi(); } catch (e) {}
+    if (window.urbeaAscolta) {
+      diario('ORECCHIO: non lo rifaccio io, ci pensa il guscio');
+      return;
+    }
     rifaiLOrecchio('l\'audio e\' tornato dopo un\'interruzione');
   };
   /* ============================================================

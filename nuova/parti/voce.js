@@ -282,7 +282,16 @@ function MotoreVoce(opzioni) {
   }
 
   var dettaDaSistema = -1;        // il turno in cui la voce di sistema ha già parlato
-  function conLaVoceDiSistema(mio, testo) {
+  /* IL VOLUME DEI CENNI — 10/12/2026, «dillo a volume bassissimo senza
+     che io ascolti» (Vince). Un cenno e' la scena, il ripasso, un
+     racconto: roba che puoi non ascoltare. Una svolta, un
+     attraversamento o un'emergenza no, e restano a volume pieno. */
+  var VOLUME_CENNO = (typeof o.volumeCenno === 'number') ? o.volumeCenno : 0.12;
+  function volumeDi(livello) {
+    return (livello && livello >= GUIDA) ? 1 : VOLUME_CENNO;
+  }
+
+  function conLaVoceDiSistema(mio, testo, livello) {
     if (mio !== turno) return;
     /* UNA FRASE, UNA VOLTA. Qualunque strada porti qui — clip mancante,
        clip lenta, audio negato — per un turno si ripiega una volta sola.
@@ -304,7 +313,7 @@ function MotoreVoce(opzioni) {
       chiuso = true;
       finito(mio);
     }
-    try { sintesi.parla(testo, hoFinito); } catch (e) { hoFinito(); return; }
+    try { sintesi.parla(testo, hoFinito, volumeDi(livello)); } catch (e) { hoFinito(); return; }
     var stima = 1200 + String(testo).length * 55;
     fra(function () {
       if (chiuso || mio !== turno) return;
@@ -364,7 +373,7 @@ function MotoreVoce(opzioni) {
       if (mio === turno && parlando) { diario('TETTO: la frase non si è chiusa, vado avanti'); finito(mio); }
     }, tettoInCorso);
 
-    if (!f.clip || !f.clip.length || !Audio_) { conLaVoceDiSistema(mio, f.testo); return; }
+    if (!f.clip || !f.clip.length || !Audio_) { conLaVoceDiSistema(mio, f.testo, f.livello); return; }
 
     var i = 0, saltate = 0;
     (function prossimaClip() {
@@ -372,8 +381,9 @@ function MotoreVoce(opzioni) {
       if (i >= f.clip.length) { inCorso = null; fra(function () { finito(mio); }, 250); return; }
       var nome = f.clip[i++];
       var a;
-      try { a = new Audio_(cartellaClip + nome + '.m4a'); } catch (e) { conLaVoceDiSistema(mio, f.testo); return; }
+      try { a = new Audio_(cartellaClip + nome + '.m4a'); } catch (e) { conLaVoceDiSistema(mio, f.testo, f.livello); return; }
       a.preload = 'auto';
+      try { a.volume = volumeDi(f.livello); } catch (e) {}
       inCorso = a;
       var gestita = false;
 
@@ -386,7 +396,7 @@ function MotoreVoce(opzioni) {
         // una o due clip mancanti si saltano; di più, si dice tutto a voce
         if (saltate <= 2 && i < f.clip.length) { prossimaClip(); return; }
         inCorso = null;
-        conLaVoceDiSistema(mio, f.testo);
+        conLaVoceDiSistema(mio, f.testo, f.livello);
       };
 
       /* LA REGOLA 2, scritta: se entro TEMPO_CLIP la clip non ha cominciato
@@ -400,7 +410,7 @@ function MotoreVoce(opzioni) {
         diario('CLIP LENTA: ' + nome + ', passo alla voce di sistema');
         try { a.pause(); } catch (e) {}
         inCorso = null;
-        conLaVoceDiSistema(mio, f.testo);
+        conLaVoceDiSistema(mio, f.testo, f.livello);
       }, TEMPO_CLIP);
 
       var p;
@@ -421,7 +431,7 @@ function MotoreVoce(opzioni) {
         diario('AUDIO NEGATO: ' + (err && err.name));
         try { a.pause(); } catch (e2) {}
         inCorso = null;
-        conLaVoceDiSistema(mio, f.testo);
+        conLaVoceDiSistema(mio, f.testo, f.livello);
       });
     })();
   }
