@@ -4063,7 +4063,18 @@
       /* «affermati» e' «fermati» con la a attaccata dal riconoscitore */
       /* «stop» c'e' dal 4/11: «Europea stop». Da sola resta esclusa
          (l'elenco SOLE piu' sotto), col nome davanti chiude. */
-      '(?:chiudi|chiudete|chiudiamo|chiuditi|spegni|spegniti|spegnila|(?:af)?fermati|ferma tutto|smetti|basta|stop|finito|ho finito|abbiamo finito)' +
+      /* ---------- «FERMATI» NON CHIUDE PIU' ---------- 17/12/2026
+         Latina, 16/12, 15:56:04: «Bea fermati» → «Chiudo. A presto.» e
+         spegneva tutto. Vince voleva dirle di stare zitta, e si e'
+         ritrovato l'app chiusa in mezzo alla strada: e' il «si e'
+         spenta» del suo racconto.
+         Il 28/10 «fermati» l'avevo messo QUI apposta, perche' allora
+         diceva «non mi ha fatto chiudere l'app vocalmente»: ma per
+         chiudere restano chiudi, spegniti, esci, arrivederci, ho
+         finito, siamo arrivati, e «basta yourbea». «Fermati» torna a
+         voler dire quello che vuol dire — smetti di parlare — e lascia
+         il percorso dicendolo (il ramo del silenzio, piu' sotto). */
+      '(?:chiudi|chiudete|chiudiamo|chiuditi|spegni|spegniti|spegnila|ferma tutto|smetti|basta|stop|finito|ho finito|abbiamo finito)' +
       '(?:\\s+(?:l[ae]?\\s*|il\\s+|la\\s+)?(?:app|applicazione|yourbea|tutto|adesso|cosi|qui))?' +
     '|esci|arrivederci|buonanotte|buona notte|ciao yourbea|addio|ti saluto|a domani|a dopo' +
     '|(?:siamo|sono)\\s+(?:arrivat[oi]|a casa|tornat[oi])' +
@@ -5525,7 +5536,11 @@
           ha modo di accorgersene: cammina e aspetta una voce che non
           arrivera' piu'. Adesso si dice.
        ============================================================ */
-    if (ha('ferma') && /\b(?:ferma|fermati|basta|silenzio|zitto|zitta|stop)\b/.test(t)) {
+    /* «affermati» e' «fermati» con la a attaccata dal riconoscitore (26/10,
+       «Curve affermati»): dal 17/12 non chiude piu' l'app, quindi deve
+       zittire qui, se no cade nel «questa non l'ho capita». */
+    if ((ha('ferma') || /\baffermati\b/.test(t)) &&
+        /\b(?:ferma|fermati|affermati|basta|silenzio|zitto|zitta|stop)\b/.test(t)) {
       fermaLeMosse(); voce.ferma('mi hai detto di fermarmi');
       var mollata = guida.lascia();
       if (mollata) dilloSubito(mollata);
