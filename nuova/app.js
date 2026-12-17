@@ -2936,7 +2936,19 @@
         portamiA(ultimaCercata + ', ' + (grezzo || t));
         return true;
       }
-      if (!scaduta && !unComando(t)) { portamiA(grezzo || t); return true; }
+      if (!scaduta && !unComando(t)) {
+        /* ---------- E NON SI CERCA LA FRASE INTERA ---------- 16/12/2026
+           Latina, 15:43:05. L'app aspettava l'indirizzo e lui ha
+           ripetuto tutto: «Urbe portami a Latina via Vincenzo
+           Gioberti». Qui dentro la risposta si prendeva cruda, e nel
+           cercatore e' finita «urbe portami a latina via vincenzo
+           gioberti» — con dentro il nome dell'app e il verbo. Se la
+           risposta e' un comando intero, si tiene solo la meta. */
+        var sola = guida.dalComando(grezzo || t);
+        if (sola) diario('DOVE VADO: tolgo il nome e il verbo, resta «' + sola + '»');
+        portamiA(sola || senzaIlNomeDavanti(grezzo || t));
+        return true;
+      }
       /* era un comando, o ha aspettato troppo: cade l'attesa e il comando
          continua la sua strada qui sotto, come negli altri rami. */
     }
@@ -3573,6 +3585,23 @@
        ristorante a undici chilometri. Il numero si tiene, la parola no. */
     var pulita = String(cosa).replace(/\b(?:n\.?|numero|civico)\s*(\d+)/gi, '$1')
                              .replace(/\s+/g, ' ').trim();
+    /* ---------- IL CIVICO DETTO A PAROLE ---------- 16/12/2026
+       Latina, 15:42:41: «portami in via Vincenzo Gioberti cinque». Il
+       riconoscitore i numeri piccoli li scrive a parole, e al cercatore
+       di indirizzi «cinque» non dice niente: diventa 5. Si tocca solo
+       l'ULTIMA parola, e solo se prima c'e' una parola di strada —
+       «via Trenta Aprile» o «piazza Quattro Novembre» restano come
+       sono, perche' li' il numero e' il nome. */
+    (function () {
+      var pz = pulita.split(' ');
+      if (pz.length < 3) return;
+      if (!/\b(?:via|viale|corso|piazza|piazzale|largo|lungomare|vico|vicolo|strada|salita|traversa)\b/i.test(pulita)) return;
+      var n = guida.numeroDaParola(pz[pz.length - 1]);
+      if (n === null) return;
+      pz[pz.length - 1] = String(n);
+      pulita = pz.join(' ');
+      diario('CIVICO A PAROLE: ' + n);
+    }());
     var cerca = pulita.toLowerCase();
     diario('PORTAMI A: ' + cerca);
     ultimaCercata = pulita;

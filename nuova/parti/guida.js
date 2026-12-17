@@ -126,6 +126,46 @@ function Guida(opzioni) {
 
   /* cittaNelTesto(): le parole che possono essere il nome del comune. Chi
      parla non mette le virgole, quindi si guardano le ultime parole. */
+  /* ---------- I NUMERI DETTI A PAROLE ---------- 16/12/2026
+     Latina, 15:42:41: «portami in via Vincenzo Gioberti CINQUE». Il
+     riconoscitore scrive i numeri piccoli a parole, e «cinque» finiva
+     fra le parole del comune: «SCELTA: nessun candidato in "cinque"»,
+     e la risposta era «questo indirizzo non l'ho trovato». Un numero
+     non e' mai una citta': e' il civico. */
+  var NUMERI_A_PAROLE = (function () {
+    var u = ['', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove'];
+    var d = ['', 'dieci', 'venti', 'trenta', 'quaranta', 'cinquanta',
+             'sessanta', 'settanta', 'ottanta', 'novanta'];
+    var dieci = ['dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici',
+                 'sedici', 'diciassette', 'diciotto', 'diciannove'];
+    var m = { cento: 100 };
+    for (var i = 1; i <= 9; i++) m[u[i]] = i;
+    for (var k = 0; k <= 9; k++) m[dieci[k]] = 10 + k;
+    for (var t = 2; t <= 9; t++) {
+      m[d[t]] = t * 10;
+      for (var j = 1; j <= 9; j++) {
+        /* ventuno e ventotto si mangiano la vocale, gli altri no:
+           ventidue, ventitre (l'accento lo toglie normalizza). */
+        var parola = (j === 1 || j === 8) ? d[t].slice(0, -1) + u[j] : d[t] + u[j];
+        m[parola] = t * 10 + j;
+      }
+    }
+    return m;
+  }());
+  function numeroDaParola(w) {
+    var n = NUMERI_A_PAROLE[normalizza(w)];
+    return (typeof n === 'number') ? n : null;
+  }
+
+  /* le parole che non sono mai il nome di un comune: i verbi con cui si
+     chiede di essere portati da qualche parte, e il nome dell'app. Prima
+     c'erano solo le parole di strada, e «portami» passava per citta'. */
+  var MAI_CITTA = ['via', 'viale', 'piazza', 'corso', 'largo', 'vicolo', 'strada', 'numero',
+                   'civico', 'il', 'lo', 'la', 'di', 'del', 'della', 'dei', 'a', 'al', 'in',
+                   'su', 'per', 'portami', 'portarmi', 'riportami', 'accompagnami',
+                   'andiamo', 'voglio', 'andare', 'devo', 'cerco', 'trovami', 'arrivo',
+                   'urbe', 'urbea', 'yourbea', 'europea', 'erbe', 'orbe'];
+
   function cittaNelTesto(testo) {
     var pezzi = String(testo).split(',');
     var coda = pezzi.length > 1 ? normalizza(pezzi[pezzi.length - 1]) : '';
@@ -133,9 +173,25 @@ function Guida(opzioni) {
       var p = normalizza(testo).split(' ');
       coda = p.slice(-2).join(' ');
     }
-    var fuori = ['via', 'viale', 'piazza', 'corso', 'largo', 'vicolo', 'strada', 'numero',
-                 'il', 'lo', 'la', 'di', 'del', 'della', 'dei', 'a', 'al', 'in', 'su', 'per'];
-    return coda.split(' ').filter(function (w) { return w.length > 3 && fuori.indexOf(w) < 0; });
+    /* ---------- LA CITTA' DETTA PRIMA DELLA VIA ---------- 16/12/2026
+       Latina, 15:43:05: «portami a LATINA via Vincenzo Gioberti». Qui si
+       guardavano solo le ultime due parole, che erano «vincenzo
+       gioberti» — cioe' il nome della via — e di citta' non ne restava
+       nessuna: senza citta' vince il candidato piu' vicino entro trenta
+       chilometri, e l'app ha offerto Via Vincenzo Gioberti ad APRILIA,
+       22.443 metri. Adesso si guarda anche quello che sta PRIMA della
+       parola di strada: li' sta la citta' quando uno la dice per prima.
+       Le parole che non sono citta' le butta MAI_CITTA, e quelle che
+       sono il nome del posto le toglie scegli() guardando i candidati
+       veri, come fa dal 13/11. */
+    var tutto = normalizza(testo);
+    var prima = '';
+    var ms = tutto.match(PAROLA_DI_STRADA);
+    if (ms && ms.index > 0) prima = tutto.slice(0, ms.index);
+    return (prima + ' ' + coda).split(' ').filter(function (w) {
+      return w.length > 3 && MAI_CITTA.indexOf(w) < 0 && !/^\d+$/.test(w) &&
+             numeroDaParola(w) === null;
+    }).filter(function (w, i, a) { return a.indexOf(w) === i; });
   }
 
   /* cittaCombacia(): OGNI parola del comune deve essere fra quelle dette.
@@ -980,7 +1036,7 @@ function Guida(opzioni) {
     vaiA: vaiA, passo: passo, lascia: lascia, dalComando: dalComando,
     scegli: scegli, soloLeStrade: soloLeStrade, cittaNelTesto: cittaNelTesto, cittaCombacia: cittaCombacia,
     leStrade: leStrade, elencoStrade: elencoStrade,
-    parolePiene: parolePiene, unaLettera: unaLettera,
+    parolePiene: parolePiene, unaLettera: unaLettera, numeroDaParola: numeroDaParola,
     /* esportata perche' il banco possa provarla: «poi puoi attraversa
        il ponte» non si vede finche' non si guarda la frase intera. */
     puoi: puoi,
