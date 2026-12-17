@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, la {2} metri",
  "{}, a {} metri.": "{1}, la {2} metri.",
  "{}, a {} passi": "{1}, la {2} pași",
- "{}, a {} passi.": "{1}, la {2} pași."
+ "{}, a {} passi.": "{1}, la {2} pași.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Am înțeles {1}. Este în {2}, sau în alt oraș?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "Harta nu are numărul {1} pe {2}. Te pot duce la {3} sau la {4}: care?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "Harta nu are numărul {1} pe {2}. Te pot duce la {3}: e bine așa?"
 }

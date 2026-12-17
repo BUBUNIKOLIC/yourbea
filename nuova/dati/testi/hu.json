@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, {2} méterre",
  "{}, a {} metri.": "{1}, {2} méterre.",
  "{}, a {} passi": "{1}, {2} lépésre",
- "{}, a {} passi.": "{1}, {2} lépésre."
+ "{}, a {} passi.": "{1}, {2} lépésre.",
+ "Ho capito {}. È a {}, o in un'altra città?": "{1} értettem. {2} van, vagy más városban?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "A térképen nincs {1}. szám a(z) {2} utcában. Elvihetlek a {3}. vagy a {4}. számhoz: melyikhez?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "A térképen nincs {1}. szám a(z) {2} utcában. Elvihetlek a {3}. számhoz: jó lesz?"
 }

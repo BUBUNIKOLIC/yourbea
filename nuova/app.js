@@ -2956,6 +2956,70 @@
     /* HO CHIESTO SE LO PORTO A CASA (il tasto toccato mentre una guida era
        accesa, vedi il tasto «vai a casa»). «Sì» e si va; qualunque altra
        cosa è un no e il percorso di prima resta. */
+    /* ---------- LA RISPOSTA ALLA DOMANDA DELLA CITTA' ---------- 17/12/2026 */
+    /* ---------- LA RISPOSTA SU QUALE CIVICO ---------- 17/12/2026 */
+    if (inAttesaDi && inAttesaDi.cosa === 'quale-civico') {
+      var att8 = inAttesaDi;
+      inAttesaDi = null;
+      var n8 = normalizza(t);
+      if (/^(?:lascia perdere|niente|annulla|non importa|no|no grazie)$/.test(n8)) {
+        voce.parla('Va bene.', { livello: voce.GUIDA, ancheSeUguale: true });
+        return true;
+      }
+      /* «il sette», «sette», «7», «il primo», «va bene» */
+      var chiesto8 = null;
+      var cifra8 = n8.match(/\b(\d{1,4})\b/);
+      var aParole8 = n8.split(' ').map(function (w) { return guida.numeroDaParola(w); })
+                       .filter(function (x) { return x !== null; })[0];
+      var vale8 = cifra8 ? parseInt(cifra8[1], 10) : (typeof aParole8 === 'number' ? aParole8 : null);
+      if (vale8 !== null) chiesto8 = (att8.due || []).filter(function (c) { return c.n === vale8; })[0] || null;
+      if (!chiesto8 && /^(?:si|va bene|ok|il primo|quello|il piu vicino)$/.test(n8)) chiesto8 = (att8.due || [])[0];
+      if (chiesto8) {
+        var s8 = posizione.leggi();
+        diario('QUALE CIVICO: ' + chiesto8.scritto);
+        partiVerso({ n: att8.via + ' ' + chiesto8.scritto + (att8.citta ? ', ' + att8.citta : ''),
+                     lat: chiesto8.lat, lon: chiesto8.lon },
+                   { lat: s8.lat, lon: s8.lon, direzione: s8.direzione, direzioneBuona: s8.direzioneBuona });
+        return true;
+      }
+    }
+    if (inAttesaDi && inAttesaDi.cosa === 'quale-citta') {
+      var att9 = inAttesaDi;
+      inAttesaDi = null;
+      if (/^(?:lascia perdere|niente|annulla|non importa|nessuna)$/.test(normalizza(t))) {
+        voce.parla('Va bene.', { livello: voce.GUIDA, ancheSeUguale: true });
+        return true;
+      }
+      var dette9 = guida.cittaNelTesto(senzaIlNomeDavanti(grezzo || t));
+      if (!dette9.length) dette9 = normalizza(t).split(' ').filter(function (w) { return w.length > 3; });
+      var suo9 = (att9.elenco || []).filter(function (c) {
+        return guida.cittaCombacia(c.citta, dette9) ||
+               guida.cittaCombacia(c.frazione, dette9);
+      });
+      if (suo9.length) {
+        var s9 = posizione.leggi();
+        var vicino9 = suo9[0], dd9 = Infinity;
+        if (s9.pronto) {
+          suo9.forEach(function (c) {
+            var d = posizione.dist(s9.lat, s9.lon, c.lat, c.lon);
+            if (d < dd9) { dd9 = d; vicino9 = c; }
+          });
+        }
+        var nome9 = vicino9.nome;
+        if (vicino9.citta && nome9.toLowerCase().indexOf(vicino9.citta.toLowerCase()) < 0) {
+          nome9 += ', ' + vicino9.citta;
+        }
+        diario('QUALE CITTA: ha detto «' + dette9.join(' ') + '» → ' + nome9);
+        partiVerso({ n: nome9, lat: vicino9.lat, lon: vicino9.lon }, { lat: s9.lat, lon: s9.lon, direzione: s9.direzione, direzioneBuona: s9.direzioneBuona });
+        return true;
+      }
+      /* un'altra citta': si rifa' la ricerca con quello che ha detto */
+      if (dette9.length) {
+        diario('QUALE CITTA: «' + dette9.join(' ') + '» non e\' fra quelle, ricerco');
+        portamiA(att9.cerca + ', ' + dette9.join(' '));
+        return true;
+      }
+    }
     if (inAttesaDi && inAttesaDi.cosa === 'conferma-casa') {
       inAttesaDi = null;
       if (/^(si|si grazie|va bene|certo|esatto|ok|portami a casa|a casa)$/.test(normalizza(t))) {
@@ -3561,6 +3625,31 @@
     return senzaIlNomeDavanti(cerca).toLowerCase().replace(tipo, ' ').split(/[\s,.'’]+/)
       .filter(function (w) { return w.length >= 3 && !NON_NOMI[w] && !TIPI_DETTI[w]; });
   }
+  /* ---------- QUANDO NON E' CHIARO, SI CHIEDE ---------- 17/12/2026
+     Vince: «rendila piu' elastica possibile: quando un comando non e'
+     chiaro lei chiede — ho capito via Vincenzo Gioberti 5? Latina,
+     Aprilia od altro».
+     Il 16/12 a Latina, senza citta' detta, l'app sceglieva da sola il
+     candidato piu' vicino entro trenta chilometri e offriva APRILIA,
+     22.443 metri. Le tre Via Vincenzo Gioberti della provincia le
+     aveva tutte e tre in mano: non c'era niente da indovinare, c'era
+     da chiedere.
+     Questa torna le citta' dei candidati che hanno davvero quel nome
+     di strada — se sono due o piu', si chiede invece di scegliere. */
+  function leCittaPossibili(candidati, testo) {
+    var piene = guida.parolePiene(testo);
+    var dentro = (candidati || []).filter(function (c) {
+      var n = String((c && c.nome) || '').toLowerCase();
+      return piene.length ? piene.some(function (w) { return n.indexOf(w) >= 0; }) : false;
+    });
+    var citta = [];
+    dentro.forEach(function (c) {
+      var k = String((c && c.citta) || '').trim();
+      if (k && citta.indexOf(k) < 0) citta.push(k);
+    });
+    return { candidati: dentro, citta: citta };
+  }
+
   function portamiA(cosa, eCasa, giaRiprovato) {
     metaInDubbio = null;
     /* CHIEDERE UN POSTO DALLA PORTA E' SCEGLIERE UTILITA' (06/11/2026).
@@ -3735,6 +3824,20 @@
                           : 'Non trovo ' + nomeDato.join(' ') + ' qui vicino. Ti porto al ' + tipo + ' più vicino.',
                         { livello: voce.GUIDA, ancheSeUguale: true });
       }
+      /* PRIMA DI SCEGLIERE DA SOLA: se la citta' non l'ha detta e la
+         stessa via sta in piu' comuni, si chiede quale. Vedi
+         leCittaPossibili() qui sopra. */
+      if (!tipo && !parole.length && !eCasa) {
+        var amb = leCittaPossibili(candidati, pulita);
+        if (amb.citta.length >= 2) {
+          var elenco = amb.citta.slice(0, 3).join(', ');
+          diario('QUALE CITTA: ' + amb.citta.join(' / '));
+          inAttesaDi = { da: Date.now(), cosa: 'quale-citta', cerca: pulita, elenco: amb.candidati };
+          voce.parla('Ho capito ' + pulita + '. È a ' + elenco + ', o in un\'altra città?',
+                     { livello: voce.GUIDA, ancheSeUguale: true });
+          return;
+        }
+      }
       var scelto = guida.scegli(candidati, tipo ? [] : parole, qui, tipo ? '' : pulita);
       if (!scelto && !giaRiprovato && !tipo) {
         /* un'altra scrittura dello stesso posto, prima di arrendersi
@@ -3754,47 +3857,101 @@
          l'errore resta: tacerlo vuol dire far camminare uno che non vede
          fino a un punto sbagliato e poi dirgli di tornare indietro. Lo si
          dice prima, e si dice come risolverlo per sempre. */
-      if (scelto.aPezzi && scelto.incerto > 120) {
-        var comeRisolvere = eCasa
-          ? ' Quando ci sei, fermati sulla porta e dimmi «casa è qui»: me lo segno esatto e non succede più.'
-          : '';
-        /* ---------- NIENTE «POSSO SBAGLIARE DI CENTO METRI» ---------- 10/12/2026
-           Vince: «ma non può dire che può sbagliare di 100 metri».
-           Il numero non serve a chi non vede: non può correggerlo con
-           un'occhiata, e sentirselo dire prima di partire toglie
-           fiducia senza dargli niente in mano. Quello che gli serve lo
-           dice la frase da sé — la mappa non ha i civici, ti porto a
-           metà strada — e, per casa, come farlo smettere per sempre.
-           Il mezzo della via resta (è la correzione dei 400 metri del
-           20/10): cambia solo quello che si dice. */
-        voce.parla('Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.' + comeRisolvere,
-                   { livello: voce.GUIDA, ancheSeUguale: true });
-      }
-      /* il nome che arriva dal cercatore spesso contiene gia' la citta'
-         («Via Vincenzo Gioberti, Latina»): aggiungerla di nuovo faceva dire
-         «Latina, Latina» */
-      var nome = scelto.nome;
-      if (scelto.citta && parole.length && nome.toLowerCase().indexOf(scelto.citta.toLowerCase()) < 0) {
-        nome += ', ' + scelto.citta;
-      }
-      /* IL PARACADUTE. Se l'unico posto trovato è lontanissimo e nessuno ha
-         nominato un'altra città, quasi sempre è l'indirizzo sbagliato: si
-         chiede, non ci si incammina per undici chilometri a piedi. */
-      var quanto = posizione.dist(qui.lat, qui.lon, scelto.lat, scelto.lon);
-      /* per CASA TUA non si chiede: l'indirizzo l'hai dato tu, e che sia
-         lontano è normale — il 16/10, da Trastevere, l'app ha chiesto
-         conferma per via dei Corazzieri a 5,6 chilometri, che era
-         esattamente casa sua. */
-      if (quanto > 3000 && !parole.length && !eCasa) {
-        diario('LONTANO: ' + nome + ' a ' + Math.round(quanto) + ' m, chiedo');
-        metaInDubbio = { n: nome, lat: scelto.lat, lon: scelto.lon };
-        voce.parla('Il più vicino che trovo è ' + nome + ', a ' + (Math.round(quanto / 100) / 10) +
-                   ' chilometri. Se è quello, dimmi: sì. Se no, ripeti l\'indirizzo con la città.',
-                   { livello: voce.GUIDA, ancheSeUguale: true });
+      /* ---------- IL CIVICO CHE NON C'E' ---------- 17/12/2026
+         Vince: «il 5 non c'e', posso portarti al 7 o al 12?».
+         Se ha detto un numero e il candidato e' la STRADA, si guarda in
+         OpenStreetMap quali numeri ha davvero quella via:
+          - c'e' il suo        → si va esatti li', non a meta' strada;
+          - ce ne sono altri   → si chiede, coi due piu' vicini al suo;
+          - non ce n'e' manco  → resta la frase di prima (meta' strada).
+         I numeri li prende parti/intorno.js: civiciDellaVia(). */
+      var nChiesto = (function () {
+        var m = String(pulita).match(/\b(\d{1,4})\s*$/);
+        return m ? parseInt(m[1], 10) : 0;
+      }());
+      if (nChiesto && scelto.strada && !eCasa && !giaRiprovato) {
+        var viaSola = String(scelto.nome).split(',')[0];
+        intorno.civiciDellaVia(viaSola, scelto.lat, scelto.lon).then(function (civici) {
+          diario('CIVICI DI ' + viaSola + ': ' + civici.length);
+          var suo = civici.filter(function (c) { return c.n === nChiesto; })[0];
+          if (suo) {
+            diario('CIVICO ' + nChiesto + ': c\'e, ci vado esatto');
+            partiVerso({ n: viaSola + ' ' + suo.scritto + (scelto.citta ? ', ' + scelto.citta : ''),
+                         lat: suo.lat, lon: suo.lon }, qui, eCasa);
+            return;
+          }
+          if (civici.length) {
+            /* i due piu' vicini al numero chiesto, uno sotto e uno sopra
+               quando ci sono: «posso portarti al 7 o al 12». */
+            var sotto = null, sopra = null;
+            civici.forEach(function (c) {
+              if (c.n < nChiesto && (!sotto || c.n > sotto.n)) sotto = c;
+              if (c.n > nChiesto && (!sopra || c.n < sopra.n)) sopra = c;
+            });
+            var due = [sotto, sopra].filter(Boolean);
+            if (!due.length) due = civici.slice(0, 2);
+            diario('CIVICO ' + nChiesto + ': non c\'e, offro ' + due.map(function (c) { return c.n; }).join(' / '));
+            inAttesaDi = { da: Date.now(), cosa: 'quale-civico', via: viaSola,
+                           citta: scelto.citta || '', due: due };
+            voce.parla('Il numero ' + nChiesto + ' in ' + viaSola + ' la mappa non ce l\'ha. ' +
+                       (due.length > 1
+                         ? 'Posso portarti al ' + due[0].scritto + ' o al ' + due[1].scritto + ': quale?'
+                         : 'Posso portarti al ' + due[0].scritto + ': ti va bene?'),
+                       { livello: voce.GUIDA, ancheSeUguale: true });
+            return;
+          }
+          /* nessun civico in tutta la via: come prima */
+          alMezzoDellaVia(scelto, eCasa, qui, parole);
+        });
         return;
       }
-      partiVerso({ n: nome, lat: scelto.lat, lon: scelto.lon }, qui, eCasa);
+      /* il seguito sta in alMezzoDellaVia(), qui sotto: lo chiama anche
+         il ramo dei civici quando la via non ne ha nessuno. */
+      alMezzoDellaVia(scelto, eCasa, qui, parole);
     });
+
+    function alMezzoDellaVia(scelto, eCasa, qui, parole) {
+      if (scelto.aPezzi && scelto.incerto > 120) {
+          var comeRisolvere = eCasa
+            ? ' Quando ci sei, fermati sulla porta e dimmi «casa è qui»: me lo segno esatto e non succede più.'
+            : '';
+          /* ---------- NIENTE «POSSO SBAGLIARE DI CENTO METRI» ---------- 10/12/2026
+             Vince: «ma non può dire che può sbagliare di 100 metri».
+             Il numero non serve a chi non vede: non può correggerlo con
+             un'occhiata, e sentirselo dire prima di partire toglie
+             fiducia senza dargli niente in mano. Quello che gli serve lo
+             dice la frase da sé — la mappa non ha i civici, ti porto a
+             metà strada — e, per casa, come farlo smettere per sempre.
+             Il mezzo della via resta (è la correzione dei 400 metri del
+             20/10): cambia solo quello che si dice. */
+          voce.parla('Attento: di questa via la mappa non ha i numeri civici, quindi ti porto a metà strada.' + comeRisolvere,
+                     { livello: voce.GUIDA, ancheSeUguale: true });
+        }
+        /* il nome che arriva dal cercatore spesso contiene gia' la citta'
+           («Via Vincenzo Gioberti, Latina»): aggiungerla di nuovo faceva dire
+           «Latina, Latina» */
+        var nome = scelto.nome;
+        if (scelto.citta && parole.length && nome.toLowerCase().indexOf(scelto.citta.toLowerCase()) < 0) {
+          nome += ', ' + scelto.citta;
+        }
+        /* IL PARACADUTE. Se l'unico posto trovato è lontanissimo e nessuno ha
+           nominato un'altra città, quasi sempre è l'indirizzo sbagliato: si
+           chiede, non ci si incammina per undici chilometri a piedi. */
+        var quanto = posizione.dist(qui.lat, qui.lon, scelto.lat, scelto.lon);
+        /* per CASA TUA non si chiede: l'indirizzo l'hai dato tu, e che sia
+           lontano è normale — il 16/10, da Trastevere, l'app ha chiesto
+           conferma per via dei Corazzieri a 5,6 chilometri, che era
+           esattamente casa sua. */
+        if (quanto > 3000 && !parole.length && !eCasa) {
+          diario('LONTANO: ' + nome + ' a ' + Math.round(quanto) + ' m, chiedo');
+          metaInDubbio = { n: nome, lat: scelto.lat, lon: scelto.lon };
+          voce.parla('Il più vicino che trovo è ' + nome + ', a ' + (Math.round(quanto / 100) / 10) +
+                     ' chilometri. Se è quello, dimmi: sì. Se no, ripeti l\'indirizzo con la città.',
+                     { livello: voce.GUIDA, ancheSeUguale: true });
+          return;
+        }
+        partiVerso({ n: nome, lat: scelto.lat, lon: scelto.lon }, qui, eCasa);
+    }
   }
   /* NESSUNO CAMMINA CENTOVENTI CHILOMETRI. Latina, 30/10, 16:05:44:
      l'app ha annunciato «Per arrivare a Farmacia Del Prete: a 122,9

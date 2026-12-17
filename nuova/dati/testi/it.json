@@ -352,5 +352,8 @@
  "» quando sei alla partenza, oppure «Yourbea manda il percorso» per darla a qualcuno.": "» quando sei alla partenza, oppure «Yourbea manda il percorso» per darla a qualcuno.",
  "». E per darlo a qualcuno: «Yourbea manda il percorso», e ti chiedo a chi.": "». E per darlo a qualcuno: «Yourbea manda il percorso», e ti chiedo a chi.",
  "»: dimmi «segui": "»: dimmi «segui",
- "è chi avviso: basta dire «avvisa": "è chi avviso: basta dire «avvisa"
+ "è chi avviso: basta dire «avvisa": "è chi avviso: basta dire «avvisa",
+ "Ho capito {}. È a {}, o in un'altra città?": "Ho capito {}. È a {}, o in un'altra città?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?"
 }

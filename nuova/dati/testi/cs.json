@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, {2} metrů odtud",
  "{}, a {} metri.": "{1}, {2} metrů odtud.",
  "{}, a {} passi": "{1}, {2} kroků odtud",
- "{}, a {} passi.": "{1}, {2} kroků odtud."
+ "{}, a {} passi.": "{1}, {2} kroků odtud.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Rozuměla jsem {1}. Je to v {2}, nebo v jiném městě?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "Mapa nemá číslo {1} v {2}. Mohu tě dovést k {3} nebo {4}: které?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "Mapa nemá číslo {1} v {2}. Mohu tě dovést k {3}: hodí se to?"
 }

@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, op {2} meter",
  "{}, a {} metri.": "{1}, op {2} meter.",
  "{}, a {} passi": "{1}, op {2} stappen",
- "{}, a {} passi.": "{1}, op {2} stappen."
+ "{}, a {} passi.": "{1}, op {2} stappen.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Ik heb {1} begrepen. Is het in {2}, of in een andere plaats?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "De kaart heeft nummer {1} in {2} niet. Ik kan je naar {3} of {4} brengen: welke?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "De kaart heeft nummer {1} in {2} niet. Ik kan je naar {3} brengen: is dat goed?"
 }

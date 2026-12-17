@@ -269,5 +269,8 @@
  "{}, a {} metri": "{2}メートル先、{1}",
  "{}, a {} metri.": "{2}メートル先、{1}。",
  "{}, a {} passi": "{2}歩先、{1}",
- "{}, a {} passi.": "{2}歩先、{1}。"
+ "{}, a {} passi.": "{2}歩先、{1}。",
+ "Ho capito {}. È a {}, o in un'altra città?": "{1} と聞きました。{2} ですか、それとも別の市ですか？",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "地図には {2} の {1} 番がありません。{3} 番か {4} 番にご案内できます。どちらにしますか？",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "地図には {2} の {1} 番がありません。{3} 番にご案内できますが、よろしいですか？"
 }

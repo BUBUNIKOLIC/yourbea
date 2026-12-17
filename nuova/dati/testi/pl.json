@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, {2} metrów dalej",
  "{}, a {} metri.": "{1}, {2} metrów dalej.",
  "{}, a {} passi": "{1}, {2} kroków dalej",
- "{}, a {} passi.": "{1}, {2} kroków dalej."
+ "{}, a {} passi.": "{1}, {2} kroków dalej.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Zrozumiałam {1}. Czy to w {2}, czy w innym mieście?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "Mapa nie ma numeru {1} na {2}. Mogę zaprowadzić cię pod {3} albo {4}: który?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "Mapa nie ma numeru {1} na {2}. Mogę zaprowadzić cię pod {3}: pasuje?"
 }

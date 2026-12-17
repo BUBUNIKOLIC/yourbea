@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, {2} meter væk",
  "{}, a {} metri.": "{1}, {2} meter væk.",
  "{}, a {} passi": "{1}, {2} skridt væk",
- "{}, a {} passi.": "{1}, {2} skridt væk."
+ "{}, a {} passi.": "{1}, {2} skridt væk.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Jeg forstod {1}. Er det i {2}, eller i en anden by?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "Kortet har ikke nummer {1} på {2}. Jeg kan føre dig til {3} eller {4}: hvilket?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "Kortet har ikke nummer {1} på {2}. Jeg kan føre dig til {3}: er det i orden?"
 }

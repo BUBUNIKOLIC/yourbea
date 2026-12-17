@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, в {2} метрах",
  "{}, a {} metri.": "{1}, в {2} метрах.",
  "{}, a {} passi": "{1}, в {2} шагах",
- "{}, a {} passi.": "{1}, в {2} шагах."
+ "{}, a {} passi.": "{1}, в {2} шагах.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Я поняла {1}. Это в {2} или в другом городе?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "На карте нет дома {1} на {2}. Могу отвести к {3} или {4}: куда?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "На карте нет дома {1} на {2}. Могу отвести к {3}: подходит?"
 }

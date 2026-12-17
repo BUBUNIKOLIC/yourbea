@@ -890,9 +890,56 @@ function Intorno(opzioni) {
     });
   }
 
+  /* ---------- I CIVICI DI UNA VIA ---------- 17/12/2026
+     Vince: «il 5 non c'e', posso portarti al 7 o al 12?».
+     Photon il civico non ce l'ha: chiesto «via vincenzo gioberti
+     latina» torna quattro strade (Latina, Cisterna, Aprilia, Fondi) e
+     zero numeri. I numeri stanno in OpenStreetMap, sui nodi
+     `addr:housenumber` con `addr:street`. Questa li raccoglie per UNA
+     via, intorno al punto che il cercatore ha dato.
+     Se la via non ne ha nessuno torna [] — ed e' il caso di Via
+     Vincenzo Gioberti a Latina, dove infatti l'app dice gia' «la mappa
+     non ha i numeri civici, ti porto a meta' strada». */
+  function civiciDellaVia(nomeVia, lat, lon) {
+    var pulito = pulisci(nomeVia).split(',')[0];
+    var k = 'civici|' + pulito + '|' + chiave(lat, lon, 3);
+    memoria.civici = memoria.civici || {};
+    if (memoria.civici[k] && ora() - memoria.civici[k].quando < 600000) {
+      return Promise.resolve(memoria.civici[k].valore);
+    }
+    /* un riquadro piu' largo di quello dei servizi: una via e' lunga */
+    var dla = 0.0045, dlo = 0.0060 / Math.cos(lat * Math.PI / 180);
+    var bb = (lon - dlo) + ',' + (lat - dla) + ',' + (lon + dlo) + ',' + (lat + dla);
+    return conTempo(prendi('https://api.openstreetmap.org/api/0.6/map?bbox=' + bb))
+      .then(function (xml) {
+        var fuori = [];
+        if (!xml || !leggiXML) return fuori;
+        var doc;
+        try { doc = leggiXML(xml); } catch (e) { return fuori; }
+        var nodi = doc.getElementsByTagName('node');
+        for (var i = 0; i < nodi.length; i++) {
+          var nd = nodi[i], t = {};
+          var tg = nd.getElementsByTagName('tag');
+          for (var j = 0; j < tg.length; j++) t[tg[j].getAttribute('k')] = tg[j].getAttribute('v');
+          if (!t['addr:housenumber'] || !t['addr:street']) continue;
+          if (pulisci(t['addr:street']) !== pulito) continue;
+          var num = parseInt(String(t['addr:housenumber']).replace(/[^0-9].*$/, ''), 10);
+          if (!(num > 0)) continue;
+          fuori.push({ n: num, scritto: t['addr:housenumber'],
+                       lat: parseFloat(nd.getAttribute('lat')),
+                       lon: parseFloat(nd.getAttribute('lon')) });
+        }
+        fuori.sort(function (a, b) { return a.n - b.n; });
+        memoria.civici[k] = { quando: ora(), valore: fuori };
+        return fuori;
+      })
+      .catch(function () { return []; });
+  }
+
   return {
     strada: strada, servizi: servizi, luoghi: luoghi, percorso: percorso,
     cercaIndirizzo: cercaIndirizzo, cercaServizio: cercaServizio,
+    civiciDellaVia: civiciDellaVia,
     schedaDelPaese: function () { return cittaScheda; },
     // per le prove
     amministrativa: amministrativa, pulisci: pulisci, decodi: decodi

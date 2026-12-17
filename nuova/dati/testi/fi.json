@@ -269,5 +269,8 @@
  "{}, a {} metri": "{1}, {2} metrin päässä",
  "{}, a {} metri.": "{1}, {2} metrin päässä.",
  "{}, a {} passi": "{1}, {2} askelta",
- "{}, a {} passi.": "{1}, {2} askelta."
+ "{}, a {} passi.": "{1}, {2} askelta.",
+ "Ho capito {}. È a {}, o in un'altra città?": "Ymmärsin {1}. Onko se {2}, vai toisessa kaupungissa?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "Kartalla ei ole numeroa {1} osoitteessa {2}. Voin viedä sinut numeroon {3} tai {4}: kumpaan?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "Kartalla ei ole numeroa {1} osoitteessa {2}. Voin viedä sinut numeroon {3}: sopiiko?"
 }

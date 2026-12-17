@@ -269,5 +269,8 @@
  "{}, a {} metri": "{2}미터 거리, {1}",
  "{}, a {} metri.": "{2}미터 거리, {1}.",
  "{}, a {} passi": "{2}걸음 거리, {1}",
- "{}, a {} passi.": "{2}걸음 거리, {1}."
+ "{}, a {} passi.": "{2}걸음 거리, {1}.",
+ "Ho capito {}. È a {}, o in un'altra città?": "{1} 으로 알아들었어요. {2} 인가요, 아니면 다른 도시인가요?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {} o al {}: quale?": "지도에 {2} {1}번지가 없어요. {3}번지나 {4}번지로 모셔다 드릴수 있어요: 어느 쪽으로 할까요?",
+ "Il numero {} in {} la mappa non ce l'ha. Posso portarti al {}: ti va bene?": "지도에 {2} {1}번지가 없어요. {3}번지로 모셔다 드려도 될까요?"
 }
