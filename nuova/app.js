@@ -956,18 +956,22 @@
      (Vince, 21/10). Il pagamento lo fa Apple dentro il guscio
      (guscio-ios/Yourbea/Acquisti.swift); qui si sa soltanto com'è messo, e
      lo si può dire e chiedere a voce.
-     TRE COSE CHE NON SI TOCCANO:
-     - Utilità è gratis per sempre: è la modalità di chi non vede.
-     - Con VoiceOver acceso anche Turismo è gratis, senza chiedere niente a
-       nessuno e senza farsi dimostrare niente.
-     - Dove non si può pagare non si chiude: sul web il negozio non c'è, e
-       mettere un muro davanti a una porta che non si apre è peggio che
-       lasciarla aperta. */
+     23/12/2026 — QUI SONO CAMBIATE DUE REGOLE SU TRE, e vanno
+     scritte perché erano scelte, non dimenticanze:
+     - «Utilità è gratis per sempre» e «con VoiceOver acceso anche
+       Turismo è gratis»: TOLTE. Vince, 23/12: «l'app costa 4.99 alla
+       settimana. Punto», e per chi non vede «ci mandano una mail e noi
+       la distribuiamo gratis». Non la riconosce più l'app da sola: la
+       apriamo noi, con una chiave (vedi LA CHIAVE, più sotto).
+     - Dove non si può pagare non si chiude: RESTA. Sul web il negozio
+       non c'è, e mettere un muro davanti a una porta che non si apre è
+       peggio che lasciarla aperta. */
   var abbonamento = { attivo: false, scadenza: null, prezzo: null };
   window.urbeaAbbonamento = function (attivo, scadenza, prezzo) {
     abbonamento = { attivo: !!attivo, scadenza: scadenza || null, prezzo: prezzo || null };
     diario('ABBONAMENTO: ' + (abbonamento.attivo ? 'attivo' : 'no') +
            (abbonamento.prezzo ? ', ' + abbonamento.prezzo : ''));
+    if (abbonamento.attivo) apriSePuoi();
   };
   window.urbeaEsitoAcquisto = function (frase) {
     voce.parla(String(frase || ''), { livello: voce.GUIDA, ancheSeUguale: true });
@@ -997,12 +1001,11 @@
                { livello: voce.GUIDA, ancheSeUguale: true });
   }, 60000);
 
-  /* turismoPagato(): chi ha diritto al racconto. */
-  function turismoPagato() {
-    if (voiceOver) return true;                 // chi non vede non paga
-    if (!window.urbeaSaComprare) return true;   // qui non si può comprare: non si chiude
-    return abbonamento.attivo;
-  }
+  /* turismoPagato() stava qui e non la chiamava nessuno: apriva il
+     racconto a chi aveva VoiceOver. Dal 23/12 la porta è una sola,
+     puoUsare(), e vale per tutta l'app. Una funzione morta che sembra
+     viva è peggio di nessuna funzione: si legge e si crede che l'app
+     faccia una cosa che non fa più. */
 
   function diciAbbonamento() {
     if (voiceOver) {
@@ -1019,17 +1022,190 @@
       var q = '';
       if (abbonamento.scadenza) {
         var g = Math.max(0, Math.round((abbonamento.scadenza - Date.now()) / 86400000));
-        q = g <= 1 ? ' Finisce domani.' : (' Finisce fra ' + g + ' giorni.');
+        q = g <= 1 ? ' Si rinnova domani.' : (' Si rinnova fra ' + g + ' giorni.');
       }
-      voce.parla('Turismo è aperto.' + q + ' Quando finisce, se vuoi, ne prendi un altro.',
+      voce.parla('Yourbea è aperta.' + q + ' Se non la vuoi più, si ferma dalle Impostazioni dell\'iPhone.',
                  { livello: voce.GUIDA, ancheSeUguale: true });
       return;
     }
-    voce.parla('Turismo si apre con un pass di sette giorni' +
-               (abbonamento.prezzo ? ', ' + abbonamento.prezzo : '') +
-               '. Non si rinnova da solo. Dimmi «compra» per prenderlo, oppure «ripristina» se l\'hai già pagato.',
+    /* 23/12/2026: il pass di sette giorni che non si rinnovava e'
+       diventato un abbonamento settimanale vero, e si rinnova. Dirlo
+       prima, chiaro, e dire anche dove si ferma: a chi non vede non
+       si puo' chiedere di cercare la riga giusta in Impostazioni
+       dopo che gli e' arrivato l'addebito. */
+    voce.parla('Yourbea costa' +
+               (abbonamento.prezzo ? ' ' + abbonamento.prezzo : ' 4 euro e 99') +
+               ' a settimana, e si rinnova da solo finché non lo fermi dalle Impostazioni dell\'iPhone. ' +
+               'Dimmi «compra» per prenderlo, «ripristina» se l\'hai già pagato, ' +
+               'oppure «ho una chiave» se te ne abbiamo data una.',
                { livello: voce.GUIDA, ancheSeUguale: true });
   }
+
+  /* ============================================================
+     LA CHIAVE — 23/12/2026
+     «I non vedenti ci mandano una mail e noi la distribuiamo gratis»,
+     «per i segnalatori noi avremo un elenco che gliela rinnova ogni
+     mese» (Vince).
+
+     L'app si paga 4,99 a settimana dall'App Store. La chiave e'
+     l'altra porta, quella che apriamo noi a mano: «vista» per chi non
+     vede (gratis, non scade), «segnala» per chi mette punti sulla
+     mappa (un mese, e si allunga da sola a ogni punto mandato).
+
+     COME ARRIVA. Non si detta: il riconoscimento del parlato sbaglia
+     le lettere, e dodici lettere sbagliate sono dodici occasioni di
+     far sentire stupido uno che non vede. Nella mail ci va il LINK:
+         https://yourbea.it/nuova/?chiave=ACDE-FHJK-MNPQ
+     lui lo tocca, l'app si apre e la chiave e' gia' dentro. Niente da
+     scrivere, niente da ripetere. Chi vede puo' anche scriverla nel
+     campo dei comandi, e va bene come viene: minuscole, spazi.
+
+     SI RICONTROLLA, MA NON SI CHIUDE PER UN SEMAFORO ROSSO. La
+     chiave vive nel deposito del telefono con la sua scadenza. A ogni
+     avvio si richiede al server se e' ancora buona; se il server non
+     risponde — metro, galleria, campagna — si tiene quella che
+     c'e' fino alla sua scadenza. Un'app che smette di parlare a uno
+     che non vede perche' manca la linea e' peggio di un'app che
+     regala una settimana.
+     ============================================================ */
+  var CHIAVE_DOVE = 'https://contributi-yourbea.server-contributi.workers.dev/chiave';
+  var chiave = null;            // { codice, tipo, fino }
+  try {
+    var salvata = JSON.parse(localStorage.getItem('yourbea2-chiave') || 'null');
+    if (salvata && salvata.codice) chiave = salvata;
+  } catch (e) {}
+
+  function chiaveBuona() {
+    if (!chiave || !chiave.codice) return false;
+    if (chiave.fino && chiave.fino < Date.now()) return false;
+    return true;
+  }
+
+  function scriviLaChiave(c) {
+    chiave = c;
+    try {
+      if (c) localStorage.setItem('yourbea2-chiave', JSON.stringify(c));
+      else localStorage.removeItem('yourbea2-chiave');
+    } catch (e) {}
+  }
+
+  /* provaLaChiave(): la manda al server e torna la frase da dire.
+     `zitto` serve all'avvio: si ricontrolla senza parlare addosso a
+     nessuno, e si parla solo se la risposta cambia qualcosa. */
+  function provaLaChiave(codice, zitto) {
+    var c = String(codice || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length !== 12) {
+      if (!zitto) voce.parla('Quella non è una chiave: sono dodici lettere e numeri, in tre gruppi.',
+                             { livello: voce.GUIDA, ancheSeUguale: true });
+      return Promise.resolve(false);
+    }
+    var scritta = c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12);
+    return fetch(CHIAVE_DOVE + '?c=' + encodeURIComponent(scritta))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.buona) {
+          scriviLaChiave({ codice: scritta, tipo: d.tipo, fino: d.fino || null });
+          diario('CHIAVE: buona, ' + d.tipo + (d.fino ? ', fino al ' + new Date(d.fino).toLocaleDateString('it-IT') : ', non scade'));
+          setTimeout(apriSePuoi, 2500);   // dopo la frase, non sopra
+          if (!zitto) {
+            voce.parla(d.tipo === 'segnala'
+              ? 'Chiave riconosciuta. Yourbea è tua per un mese, e si allunga ogni volta che segnali qualcosa.'
+              : 'Chiave riconosciuta. Yourbea è tua, e non scade.',
+              { livello: voce.GUIDA, ancheSeUguale: true });
+          }
+          return true;
+        }
+        /* il server dice di no: si butta solo se dice che NON LA
+           CONOSCE o che l'abbiamo tolta. «Scaduta» la lascia dov'è,
+           perché una chiave «segnala» scaduta torna buona da sola il
+           giorno che quella persona manda un punto. */
+        var p = (d && d.perche) || 'non lo so';
+        diario('CHIAVE: no (' + p + ')');
+        if (p === 'non la conosco' || p === 'tolta') scriviLaChiave(null);
+        if (!zitto) {
+          voce.parla(p === 'scaduta'
+            ? 'Quella chiave è scaduta. Se segnali qualcosa torna buona da sola.'
+            : 'Questa chiave non la conosco. Controlla di averla copiata tutta.',
+            { livello: voce.GUIDA, ancheSeUguale: true });
+        }
+        return false;
+      })
+      .catch(function () {
+        /* niente linea: non si tocca niente e non si spaventa nessuno */
+        diario('CHIAVE: il server non risponde, tengo quella che ho');
+        if (!zitto) voce.parla('Non riesco a controllare la chiave adesso: manca la linea. Riprova fra poco.',
+                               { livello: voce.GUIDA, ancheSeUguale: true });
+        return chiaveBuona();
+      });
+  }
+
+  /* LA CHIAVE DAL LINK. Arriva per mail, lui la tocca, e qui dentro
+     c'è già. Si toglie subito dall'indirizzo: una chiave che resta
+     scritta nella barra finisce nella cronologia e nelle schermate che
+     uno manda per chiedere aiuto. */
+  (function dallIndirizzo() {
+    var m = /[?&]chiave=([A-Za-z0-9\-]{12,20})/.exec(location.search || '');
+    if (!m) return;
+    var c = m[1];
+    try {
+      var pulito = location.pathname + (location.search || '').replace(/([?&])chiave=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      history.replaceState(null, '', pulito + (location.hash || ''));
+    } catch (e) {}
+    setTimeout(function () { provaLaChiave(c, false); }, 1200);
+  }());
+
+  /* a ogni avvio si richiede al server: una «segnala» può essersi
+     allungata (ha mandato punti) o essere scaduta. In silenzio. */
+  if (chiave && chiave.codice) setTimeout(function () { provaLaChiave(chiave.codice, true); }, 4000);
+
+  /* diciLaChiave(): «Yourbea, ho una chiave» */
+  function diciLaChiave() {
+    if (chiaveBuona()) {
+      var q = '';
+      if (chiave.fino) {
+        var g = Math.max(0, Math.round((chiave.fino - Date.now()) / 86400000));
+        q = g <= 1 ? ' Finisce domani, e basta un punto segnato per allungarla.'
+                   : (' Vale ancora ' + g + ' giorni, e ogni punto che segnali la allunga.');
+      } else {
+        q = ' Non scade.';
+      }
+      voce.parla('La chiave ce l\'hai già.' + q, { livello: voce.GUIDA, ancheSeUguale: true });
+      return;
+    }
+    voce.parla('La chiave te la mandiamo noi per mail, e dentro c\'è un collegamento: toccalo e si mette da sola. ' +
+               'Se invece ce l\'hai scritta, dettamela pure lettera per lettera, oppure scrivila qui.',
+               { livello: voce.GUIDA, ancheSeUguale: true });
+    try {
+      var campo = document.getElementById('scrivi');
+      if (campo && campo.offsetParent !== null) { campo.value = ''; campo.focus(); }
+    } catch (e) {}
+  }
+
+  /* puoUsare(): la porta dell'app. Dentro ci sono le sole tre cose che
+     la tengono aperta, e sono in quest'ordine apposta:
+       - la chiave nostra, che vale più di tutto;
+       - l'abbonamento pagato ad Apple;
+       - un posto dove comprare non c'è (il web): lì non si chiude,
+         perché un muro davanti a una porta che non si apre è solo un
+         muro. */
+  /* IL MURO SI APRE DA SOLO. Chi ha appena pagato, o ha appena messo
+     la chiave, non deve cercare un tasto: entra e basta, nel modo in
+     cui stava prima (o Utilità, che è quello di chi non vede). */
+  function apriSePuoi() {
+    if (!fermoAlMuro || !puoUsare()) return;
+    var prima = 'utilita';
+    try { prima = localStorage.getItem('yourbea2-modo') || 'utilita'; } catch (e) {}
+    diario('MURO: si apre');
+    entra(prima);
+  }
+
+  function puoUsare() {
+    if (chiaveBuona()) return true;
+    if (abbonamento.attivo) return true;
+    if (!window.urbeaSaComprare) return true;
+    return false;
+  }
+  window.YBpuoUsare = puoUsare;          // per le prove
 
   /* la pagina (index.html) ha bisogno di far dire una frase: il tasto
      «come si mette sulla Home» su iPhone, che spiega i due tocchi. */
@@ -5893,6 +6069,18 @@
     if (ha('abbonamento', 'quanto costa', 'devo pagare', 'quanto manca all abbonamento')) {
       diciAbbonamento(); return true;
     }
+    /* LA CHIAVE, a voce. «ho una chiave» apre la porta; «la mia chiave»
+       dice quella che c'è. E se uno la detta tutta in una frase —
+       «la mia chiave è acde effe hotel...» — la si prende lo stesso:
+       dodici lettere e numeri di fila sono una chiave e basta. */
+    var forseChiave = /\b([a-z0-9]{4}[\s\-]*[a-z0-9]{4}[\s\-]*[a-z0-9]{4})\b/.exec(t.replace(/\s+/g, ' '));
+    if (/\b(chiave|codice)\b/.test(t) && forseChiave) {
+      provaLaChiave(forseChiave[1], false); return true;
+    }
+    if (ha('ho una chiave', 'ho un codice', 'metti la chiave', 'la mia chiave',
+           'inserisci la chiave', 'chiave', 'ho il codice')) {
+      diciLaChiave(); return true;
+    }
     /* «salva il percorso come file»: il GPX, per portarlo fuori di qui */
     if (/^(?:salva|esporta|scarica)\b.*\b(?:file|gpx|mappa)\b/.test(t) ||
         /^(?:il percorso come file|percorso come file|esporta il percorso|esporta percorso)$/.test(t)) {
@@ -6759,7 +6947,52 @@
     diario('POSIZIONE: comincio a cercarla');
     posizione.comincia();
   }
+  /* ============================================================
+     IL MURO — 23/12/2026
+     «L'app costa 4,99 alla settimana. Punto» (Vince).
+
+     Chi non ha né la chiave né l'abbonamento non entra. Ma «non
+     entra» qui non vuol dire una schermata muta con un tasto: chi non
+     vede non lo troverebbe. Il microfono si apre lo stesso, e le due
+     uniche cose che si possono fare si possono DIRE: «compra» e «ho
+     una chiave».
+
+     E si dice tutto prima, come Apple vuole e come è giusto: quanto
+     costa, ogni quanto, che si rinnova da solo finché non lo fermi, e
+     dove si ferma (Impostazioni dell'iPhone, non qui: non siamo noi a
+     tenere i soldi).
+     ============================================================ */
+  var fermoAlMuro = false;
+  function ilMuro() {
+    fermoAlMuro = true;
+    diario('MURO: non pagato e senza chiave');
+    try { el('porta').hidden = false; } catch (e) {}
+    var costo = abbonamento.prezzo || '4,99 euro';
+    mostra({
+      titolo: 'Yourbea si paga',
+      testo: costo + ' a settimana. Si rinnova da solo finché non lo fermi, ' +
+             'dalle Impostazioni dell\u2019iPhone. Hai una chiave? Dillo e la metto.',
+      dove: '\u2014', gradino: ''
+    });
+    voce.parla('Yourbea costa ' + costo + ' a settimana, e si rinnova da solo finché non lo fermi ' +
+               'dalle Impostazioni dell\u2019iPhone. Dimmi «compra» e lo prendo. ' +
+               'Se hai già pagato, dimmi «ripristina». Se ti abbiamo dato una chiave, dimmi «ho una chiave».',
+               { livello: voce.GUIDA, ancheSeUguale: true });
+    /* il microfono si apre lo stesso: è l'unico modo che ha per
+       rispondere uno che non vede lo schermo */
+    avviaLaPosizione();
+    apriAscolto();
+  }
+  /* al banco di prova serve poter bussare alla porta da fuori: senza
+     questo il muro si proverebbe solo leggendo il sorgente, e una
+     prova che legge il sorgente non prova niente. */
+  window.YBporta = { entra: function (q) { return entra(q || 'utilita'); },
+                     puoUsare: puoUsare,
+                     alMuro: function () { return fermoAlMuro; } };
+
   function entra(quale, riprendendo, senzaParlare) {
+    if (!puoUsare()) { ilMuro(); return; }
+    fermoAlMuro = false;
     modo = quale;
     document.body.dataset.modo = (quale === 'cultura' ? 'turismo' : 'utilita');
     /* e il tasto in fondo dice dove porta, non dove sei (03/11) */
