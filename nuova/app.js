@@ -6999,6 +6999,7 @@
                                       'non lo fermi, dalle Impostazioni dell\u2019iPhone.';
       el('scelta-turismo').hidden = true;
       el('scelta-utilita').hidden = true;
+      el('dillo-a-voce').hidden = true;   // le due parole non portano piu' da nessuna parte
     } catch (e) {}
     mostra({
       titolo: 'Yourbea si paga',
@@ -7044,6 +7045,7 @@
       el('muro').hidden = true;
       el('scelta-turismo').hidden = false;
       el('scelta-utilita').hidden = false;
+      el('dillo-a-voce').hidden = false;
     } catch (e) {}
     modo = quale;
     document.body.dataset.modo = (quale === 'cultura' ? 'turismo' : 'utilita');
