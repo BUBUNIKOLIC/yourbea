@@ -6987,7 +6987,19 @@
     fermoAlMuro = true;
     diario('MURO: non pagato e senza chiave');
     try { el('porta').hidden = false; } catch (e) {}
-    var costo = abbonamento.prezzo || '4,99 euro';
+    var costo = abbonamento.prezzo || '4,99 €';
+    /* IL RIQUADRO SOPRA LE DUE SCELTE. 23/12: la prima volta il muro
+       lasciava Turismo e Utilità in vista e metteva il messaggio nel
+       riquadro di sotto, dietro. Uno che vede sentiva «si paga» e
+       aveva davanti due tasti che sembravano portare dentro. */
+    try {
+      el('muro').hidden = false;
+      el('muro-costo').textContent = costo;
+      el('muro-prezzo').textContent = costo + ' a settimana. Si rinnova da solo finché ' +
+                                      'non lo fermi, dalle Impostazioni dell\u2019iPhone.';
+      el('scelta-turismo').hidden = true;
+      el('scelta-utilita').hidden = true;
+    } catch (e) {}
     mostra({
       titolo: 'Yourbea si paga',
       testo: costo + ' a settimana. Si rinnova da solo finché non lo fermi, ' +
@@ -7006,6 +7018,21 @@
   /* al banco di prova serve poter bussare alla porta da fuori: senza
      questo il muro si proverebbe solo leggendo il sorgente, e una
      prova che legge il sorgente non prova niente. */
+  /* I TRE TASTI DEL MURO fanno esattamente quello che fanno le tre
+     frasi dette a voce: una strada sola, non due. */
+  (function tastiDelMuro() {
+    function attacca(id, cosa) {
+      try { el(id).addEventListener('click', cosa); } catch (e) {}
+    }
+    attacca('muro-compra', function () {
+      if (window.urbeaCompra) { window.urbeaCompra(); } else { diciAbbonamento(); }
+    });
+    attacca('muro-ripristina', function () {
+      if (window.urbeaRipristina) { window.urbeaRipristina(); } else { diciAbbonamento(); }
+    });
+    attacca('muro-chiave', diciLaChiave);
+  }());
+
   window.YBporta = { entra: function (q) { return entra(q || 'utilita'); },
                      puoUsare: puoUsare,
                      alMuro: function () { return fermoAlMuro; } };
@@ -7013,6 +7040,11 @@
   function entra(quale, riprendendo, senzaParlare) {
     if (!puoUsare()) { ilMuro(); return; }
     fermoAlMuro = false;
+    try {
+      el('muro').hidden = true;
+      el('scelta-turismo').hidden = false;
+      el('scelta-utilita').hidden = false;
+    } catch (e) {}
     modo = quale;
     document.body.dataset.modo = (quale === 'cultura' ? 'turismo' : 'utilita');
     /* e il tasto in fondo dice dove porta, non dove sei (03/11) */
