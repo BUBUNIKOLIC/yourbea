@@ -6994,7 +6994,7 @@
        aveva davanti due tasti che sembravano portare dentro. */
     try {
       el('muro').hidden = false;
-      el('muro-costo').textContent = costo;
+      el('muro-costo').textContent = 'Prendi Yourbea \u2014 ' + costo + ' a settimana';
       el('muro-prezzo').textContent = costo + ' a settimana. Si rinnova da solo finché ' +
                                       'non lo fermi, dalle Impostazioni dell\u2019iPhone.';
       el('scelta-turismo').hidden = true;
