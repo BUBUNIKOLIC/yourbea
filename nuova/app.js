@@ -2848,6 +2848,28 @@
     /* HO CHIESTO COME STA, E HA RISPOSTO. Due parole e si va al lavoro:
        non è una conversazione. Se invece di rispondere chiede una cosa,
        vince la cosa — l'attesa cade e il comando passa. */
+    /* LE HO CHIESTO IO SE DEVO CHIUDERE, dopo un «fermati» (23/12/2026).
+       Un «si» chiude davvero; un «no» lo dice e resta accesa. Qualunque
+       altra cosa era un comando, e vince il comando: chi chiede una cosa
+       non sta rispondendo a una domanda. Se non risponde niente, l'attesa
+       muore da sola dopo ATTESA_VIVE e non chiude nessuno. */
+    if (inAttesaDi && inAttesaDi.cosa === 'chiudo-o-no') {
+      var rChiudo = normalizza(t);
+      if (/^(?:si|si grazie|si chiudi|si dai|chiudi|chiudila|chiuditi|spegni|spegniti|va bene|ok|certo|esatto)$/.test(rChiudo)) {
+        inAttesaDi = null;
+        diario('FERMATI: mi ha detto di si, chiudo');
+        chiudiTutto();
+        return true;
+      }
+      if (/^(?:no|no grazie|no no|niente|continua|vai avanti|resta|rimani|non chiudere|aspetta)$/.test(rChiudo)) {
+        inAttesaDi = null;
+        diario('FERMATI: mi ha detto di no, resto accesa');
+        voce.parla('Va bene, resto qui.', { livello: voce.GUIDA, ancheSeUguale: true });
+        return true;
+      }
+      inAttesaDi = null;            // era un comando: vince lui
+    }
+
     /* HO CHIESTO «UN PERCORSO O CAMMINARE LIBERO?» (l'apertura di Utilita).
        Tre risposte, e tutte e tre portano da qualche parte:
        - «un percorso» → si chiede dove, e la frase dopo e' la meta;
@@ -5554,6 +5576,32 @@
       if (q && q.cosa === 'ferma') {
         var lascio = passeggiata.ferma();
         if (lascio) dilloSubito(lascio);
+      }
+      /* ============================================================
+         «FERMATI» NON SA SE VUOI IL SILENZIO O LA FINE — 23/12/2026
+         EUR, 11:29. Tre tentativi di chiuderla a voce — «Fermati»
+         (11:29:28), «Gli europei fermati» (11:29:41), «Your bea fermati»
+         (11:29:46) — tutti e tre sentiti e trascritti giusti, e NESSUNA
+         risposta: zero parole, zero chiusura. Alle 11:29:48 Vince ha
+         premuto il tasto Ferma, e il congedo del quaderno («Alla
+         prossima, Vincenzo» e SPENTO) lo dice il bottone, non il
+         comando.
+         Il 17/12 «fermati» l'avevamo tolto dalla chiusura per il motivo
+         giusto: il 16/12 a Latina (15:56:04) gli aveva chiuso l'app in
+         mezzo alla strada mentre voleva solo farla tacere. Le due cose
+         da una parola sola non si indovinano, quindi non si indovinano:
+         si CHIEDE. Lei tace — il silenzio arriva comunque, subito — e
+         poi domanda. Un «si» chiude, qualunque altra cosa no, e
+         l'attesa scade da se' in trenta secondi (ATTESA_VIVE).
+         SOLO per «ferma / fermati / affermati». «Zitto», «zitta»,
+         «silenzio» e «basta» vogliono dire «non parlare adesso»: a chi
+         chiede silenzio non si risponde con una domanda. La divisione
+         fra le due famiglie era gia' in questo ramo (il percorso lo
+         lasciano le prime e non le seconde), e resta la stessa. */
+      if (/\b(?:ferma|fermati|affermati)\b/.test(t)) {
+        inAttesaDi = { da: Date.now(), cosa: 'chiudo-o-no' };
+        voce.parla('Vuoi che chiuda?', { livello: voce.GUIDA, ancheSeUguale: true });
+        diario('FERMATI: taccio, e chiedo se devo chiudere');
       }
       return true;
     }
