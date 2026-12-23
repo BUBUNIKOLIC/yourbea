@@ -967,7 +967,14 @@
        non c'è, e mettere un muro davanti a una porta che non si apre è
        peggio che lasciarla aperta. */
   var abbonamento = { attivo: false, scadenza: null, prezzo: null };
+  /* IL NEGOZIO HA RISPOSTO? Non è la stessa cosa di «c'è un prezzo».
+     Il guscio chiama urbeaAbbonamento appena la pagina è in piedi, e
+     se il prodotto non si trova manda prezzo null. Distinguere i due
+     casi è tutto il punto del muro: «non ha ancora risposto» non
+     autorizza a chiudere niente. */
+  var negozioHaRisposto = false;
   window.urbeaAbbonamento = function (attivo, scadenza, prezzo) {
+    negozioHaRisposto = true;
     abbonamento = { attivo: !!attivo, scadenza: scadenza || null, prezzo: prezzo || null };
     diario('ABBONAMENTO: ' + (abbonamento.attivo ? 'attivo' : 'no') +
            (abbonamento.prezzo ? ', ' + abbonamento.prezzo : ''));
@@ -1203,6 +1210,19 @@
     if (chiaveBuona()) return true;
     if (abbonamento.attivo) return true;
     if (!window.urbeaSaComprare) return true;
+    /* ---------- IL NEGOZIO CHIUSO ---------- 23/12/2026
+       Il guscio dice di saper comprare, ma il prodotto non c'è: il
+       prezzo torna vuoto. Succede davvero, e a gente vera:
+         - l'apk scaricato da yourbea.it, che sta fuori dal Play Store
+           e quindi non ha nessun negozio a cui chiedere;
+         - le build di TestFlight finché l'abbonamento non è approvato;
+         - un telefono dove gli acquisti sono bloccati dai genitori.
+       In tutti e tre i casi chiudere l'app vorrebbe dire: paga da una
+       porta che non esiste. È la stessa regola del browser, e vale
+       anche qui. Si aspetta che il negozio abbia risposto: prima di
+       allora non si sa niente, e nel dubbio si lascia aperto. */
+    if (negozioHaRisposto && !abbonamento.prezzo) return true;
+    if (!negozioHaRisposto) return true;
     return false;
   }
   window.YBpuoUsare = puoUsare;          // per le prove
